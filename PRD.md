@@ -1,28 +1,28 @@
-# Urun Gereksinim Belgesi (PRD)
+# Ürün Gereksinim Belgesi (PRD)
 
-**Proje Adi:** Modern Weather App  
-**Tip:** Web Uygulamasi  
+**Proje Adı:** Modern Weather App  
+**Tip:** Web Uygulaması  
 **Versiyon:** 1.0.0
 
 ---
 
-## 1. Amac
+## 1. Amaç
 
-Kullanicinin dunyanin herhangi bir sehri icin anlik hava durumu bilgisini, modern ve gorsel olarak zengin bir arayuzde gorebilecegi bir web uygulamasi gelistirmek.
+Kullanıcının dünyanın herhangi bir şehri için anlık hava durumu bilgisini, modern ve görsel olarak zengin bir arayüzde görebileceği bir web uygulaması geliştirmek.
 
-Proje ayni zamanda ogrenim amacli:
+Proje aynı zamanda öğrenim amaçlı:
 
-- Modern frontend ekosistemini (React, TypeScript, Tailwind, shadcn/ui) uygulamali ogrenmek
-- Ucuncu taraf API entegrasyonu deneyimi kazanmak
-- Git versiyon kontrolu ve Vercel deploy sureclerini deneyimlemek
-- AI ile gorsel uretim teknolojisini bir projede kullanmak
+- Modern frontend ekosistemini (React, TypeScript, Tailwind, shadcn/ui) uygulamalı öğrenmek
+- Üçüncü taraf API entegrasyonu deneyimi kazanmak
+- Git versiyon kontrolü ve Vercel deploy süreçlerini deneyimlemek
+- AI ile görsel üretim teknolojisini bir projede kullanmak
 
 ---
 
 ## 2. Hedef Kitle
 
-- Hizli sekilde bir sehrin hava durumunu ogrenmek isteyen son kullanicilar
-- Frontend gelistirme sureclerini incelemek isteyen gelistiriciler
+- Hızlı şekilde bir şehrin hava durumunu öğrenmek isteyen son kullanıcılar
+- Frontend geliştirme süreçlerini incelemek isteyen geliştiriciler
 
 ---
 
@@ -30,162 +30,162 @@ Proje ayni zamanda ogrenim amacli:
 
 ### Birincil hedefler
 
-1. Kullanici bir sehir adi girip hava durumu bilgisini gorebilmeli
-2. Arayuz responsive olmali (mobil, tablet, masaustu)
-3. Hata durumlarinda (gecersiz sehir, ag hatasi) kullaniciya acik mesajlar verilmeli
-4. Hava durumuna gore dinamik gorseller ile kullanici deneyimi zenginlestirilmeli
+1. Kullanıcı bir şehir adı girip hava durumu bilgisini görebilmeli
+2. Arayüz responsive olmalı (mobil, tablet, masaüstü)
+3. Hata durumlarında (geçersiz şehir, ağ hatası) kullanıcıya açık mesajlar verilmeli
+4. Hava durumuna göre dinamik görseller ile kullanıcı deneyimi zenginleştirilmeli
 
-### Ikincil hedefler
+### İkincil hedefler
 
-1. Kod kalitesi: Bilesen bazli, tip guvenli, surdurulebilir mimari
+1. Kod kalitesi: Bileşen bazlı, tip güvenli, sürdürülebilir mimari
 2. Performans: Lighthouse performans skoru 90+
-3. Erisilebilirlik: Klavye ile gezinme, screen reader uyumlulugu
+3. Erişilebilirlik: Klavye ile gezinme, screen reader uyumluluğu
 
 ---
 
-## 4. Ozellikler (Functional Requirements)
+## 4. Özellikler (Functional Requirements)
 
-### F0 - Kullanici Authentication (Supabase Auth)
-- Yeni kullanici email + sifre ile **kayit** olabilir
-- Kayit sonrasi gelen email linki ile hesabini **dogrular**
-- Kayitli kullanici email + sifre ile **giris** yapabilir
-- Login olmamis kullanici **/login** sayfasina yonlendirilir (ProtectedRoute)
-- Header'da kullanici email'i ve **cikis** butonu gosterilir
-- Sifreler bcrypt ile hash'lenir (Supabase tarafinda otomatik)
-- JWT token'lar localStorage'da saklanir, otomatik yenilenir
-- Hatali giris denemeleri kullanici dostu mesajlarla bildirilir
+### F0 - Kullanıcı Authentication (Supabase Auth)
+- Yeni kullanıcı email + şifre ile **kayıt** olabilir
+- Kayıt sonrası gelen email linki ile hesabını **doğrular**
+- Kayıtlı kullanıcı email + şifre ile **giriş** yapabilir
+- Login olmamış kullanıcı **/login** sayfasına yönlendirilir (ProtectedRoute)
+- Header'da kullanıcı email'i ve **çıkış** butonu gösterilir
+- Şifreler bcrypt ile hash'lenir (Supabase tarafında otomatik)
+- JWT token'lar localStorage'da saklanır, otomatik yenilenir
+- Hatalı giriş denemeleri kullanıcı dostu mesajlarla bildirilir
 
-### F1 - Sehir Arama
-- Kullanici bir input alanina sehir adi yazabilir
-- "Ara" butonuna tiklayarak veya Enter'a basarak arama tetiklenir
-- Bos arama onlenir (input bossa istek gonderilmez)
+### F1 - Şehir Arama
+- Kullanıcı bir input alanına şehir adı yazabilir
+- "Ara" butonuna tıklayarak veya Enter'a basarak arama tetiklenir
+- Boş arama önlenir (input boşsa istek gönderilmez)
 
-### F2 - Hava Durumu Goruntuleme
-- Bulunan sehir icin asagidaki bilgiler gosterilir:
-  - Sehir adi ve ulke kodu
-  - Sicaklik (C)
-  - Hissedilen sicaklik (C)
-  - Hava durumu aciklamasi (Turkce)
-  - Nem orani (%)
-  - Ruzgar hizi (km/h)
+### F2 - Hava Durumu Görüntüleme
+- Bulunan şehir için aşağıdaki bilgiler gösterilir:
+  - Şehir adı ve ülke kodu
+  - Sıcaklık (C)
+  - Hissedilen sıcaklık (C)
+  - Hava durumu açıklaması (Türkçe)
+  - Nem oranı (%)
+  - Rüzgar hızı (km/h)
   - Hava durumu ikonu
 
 ### F3 - Dinamik Arka Planlar
-- Hava durumu ana kosuluna gore arka plan gorseli degisir:
-  - **Clear** -> Gunesli kirlar
-  - **Clouds** -> Parcali bulutlu manzara
-  - **Rain / Drizzle** -> Yagmurlu sokak
-  - **Snow** -> Karli orman
-  - **Thunderstorm** -> Simsekli gokyuzu
+- Hava durumu ana koşuluna göre arka plan görseli değişir:
+  - **Clear** -> Güneşli kırlar
+  - **Clouds** -> Parçalı bulutlu manzara
+  - **Rain / Drizzle** -> Yağmurlu sokak
+  - **Snow** -> Karlı orman
+  - **Thunderstorm** -> Şimşekli gökyüzü
   - **Mist / Fog / Haze** -> Sisli orman
-- Gorseller AI ile uretilmistir (Nano Banana yaklasimi)
-- Gorsel degisiminde 0.7 saniyelik yumusak fade-in animasyonu uygulanir
+- Görseller AI ile üretilmiştir (Nano Banana yaklaşımı)
+- Görsel değişiminde 0.7 saniyelik yumuşak fade-in animasyonu uygulanır
 
-### F4 - Durum Yonetimi
-- **Idle:** Hicbir arama yapilmadiginda karsilama mesaji
-- **Loading:** Arama sirasinda "Araniyor..." gostergesi
-- **Error:** Hata durumunda anlasilir mesaj (orn: "Sehir bulunamadi")
-- **Success:** Veri basariyla geldiginde hava durumu karti
+### F4 - Durum Yönetimi
+- **Idle:** Hiçbir arama yapılmadığında karşılama mesajı
+- **Loading:** Arama sırasında "Aranıyor..." göstergesi
+- **Error:** Hata durumunda anlaşılır mesaj (örn: "Şehir bulunamadı")
+- **Success:** Veri başarıyla geldiğinde hava durumu kartı
 
 ---
 
 ## 5. Functional Olmayan Gereksinimler (Non-Functional)
 
 ### N1 - Performans
-- Ilk yuklenme suresi < 2 saniye (Vercel CDN uzerinde)
-- API yanit suresi < 1 saniye (OpenWeather)
-- Gorsel boyutlari optimize edilmis (jpg formati)
+- İlk yüklenme süresi < 2 saniye (Vercel CDN üzerinde)
+- API yanıt süresi < 1 saniye (OpenWeather)
+- Görsel boyutları optimize edilmiş (jpg formatı)
 
-### N2 - Responsive Tasarim
-- 320px (kucuk telefon) ile 1920px (genis masaustu) arasinda sorunsuz calismali
-- Mobile-first yaklasimi, Tailwind breakpoint'leri (`sm:`, `md:`)
+### N2 - Responsive Tasarım
+- 320px (küçük telefon) ile 1920px (geniş masaüstü) arasında sorunsuz çalışmalı
+- Mobile-first yaklaşımı, Tailwind breakpoint'leri (`sm:`, `md:`)
 
-### N3 - Erisilebilirlik
+### N3 - Erişilebilirlik
 - Semantic HTML (`<header>`, `<main>`, `<form>`)
-- ARIA etiketleri (input icin `aria-label`, dekoratif ogeler icin `aria-hidden`)
+- ARIA etiketleri (input için `aria-label`, dekoratif öğeler için `aria-hidden`)
 - Klavyeyle tam gezinilebilirlik
-- `prefers-reduced-motion` destegi
+- `prefers-reduced-motion` desteği
 
-### N4 - Guvenlik
-- API key'ler kodda hardcode edilmeyecek, ortam degiskeni olarak saklanacak
-- `.env` dosyasi `.gitignore`'a ekli
-- HTTPS uzerinden API istekleri
+### N4 - Güvenlik
+- API key'ler kodda hardcode edilmeyecek, ortam değişkeni olarak saklanacak
+- `.env` dosyası `.gitignore`'a ekli
+- HTTPS üzerinden API istekleri
 
-### N5 - Surdurulebilirlik
-- TypeScript ile tip guvenligi
-- Bilesen bazli mimari (her bilesen tek sorumluluk)
-- Veri katmani ile UI katmaninin ayrilmasi
-- Tutarli klasor yapisi
+### N5 - Sürdürülebilirlik
+- TypeScript ile tip güvenliği
+- Bileşen bazlı mimari (her bileşen tek sorumluluk)
+- Veri katmanı ile UI katmanının ayrılması
+- Tutarlı klasör yapısı
 
 ---
 
-## 6. Teknoloji Yigini
+## 6. Teknoloji Yığını
 
-| Katman | Secim | Gerekce |
+| Katman | Seçim | Gerekçe |
 |---|---|---|
-| Frontend Framework | React 18 | Populer, genis ekosistem, mentor istegi |
-| Dil | TypeScript | Tip guvenligi, IDE destegi, hata yakalama |
-| Build Tool | Vite | Hizli dev server, modern ESM bazli |
-| Stil | Tailwind CSS | Utility-first, hizli gelistirme |
-| UI Bilesenleri | shadcn/ui | Modern, accessible, copy-paste yaklasimi |
-| Routing | React Router 6 | Standart, declerative, nested routes |
+| Frontend Framework | React 18 | Popüler, geniş ekosistem, mentor isteği |
+| Dil | TypeScript | Tip güvenliği, IDE desteği, hata yakalama |
+| Build Tool | Vite | Hızlı dev server, modern ESM bazlı |
+| Stil | Tailwind CSS | Utility-first, hızlı geliştirme |
+| UI Bileşenleri | shadcn/ui | Modern, accessible, copy-paste yaklaşımı |
+| Routing | React Router 7 | Standart, declarative, nested routes |
 | Authentication | Supabase Auth | Email/password, JWT, hashing, RLS otomatik |
-| Database | Supabase (PostgreSQL) | Auth ile entegre, ucretsiz tier |
-| Ikonlar | lucide-react | Tutarli, hafif |
-| API | OpenWeather | Ucretsiz tier, genis sehir kapsami |
-| Gorsel Uretimi | AI image generation | Mentor istegi (Nano Banana yaklasimi) |
-| Hosting | Vercel | Otomatik deploy, ucretsiz tier, CDN |
+| Database | Supabase (PostgreSQL) | Auth ile entegre, ücretsiz tier |
+| İkonlar | lucide-react | Tutarlı, hafif |
+| API | OpenWeather | Ücretsiz tier, geniş şehir kapsamı |
+| Görsel Üretimi | AI image generation | Mentor isteği (Nano Banana yaklaşımı) |
+| Hosting | Vercel | Otomatik deploy, ücretsiz tier, CDN |
 | Versiyon Kontrol | Git + GitHub | Standart |
 
 ---
 
-## 6.1 Authentication ve Authorization Kavramlari
+## 6.1 Authentication ve Authorization Kavramları
 
-### Authentication (Kimlik Dogrulama)
+### Authentication (Kimlik Doğrulama)
 
-**Tanim:** "Sen kimsin?" sorusunun cevabi. Kullanici kim oldugunu kanitlar.
+**Tanım:** "Sen kimsin?" sorusunun cevabı. Kullanıcı kim olduğunu kanıtlar.
 
-**Bu projede:** Email + sifre ile yapildi. Supabase Auth servisi kullanilarak:
-- Sifreler bcrypt ile hash'lenip saklanir (asla duz metin degil)
-- Login sonrasi JWT (JSON Web Token) uretilir
-- Token localStorage'da saklanir, otomatik yenilenir
-- Email dogrulama ile hesap aktiflestirilir
+**Bu projede:** Email + şifre ile yapıldı. Supabase Auth servisi kullanılarak:
+- Şifreler bcrypt ile hash'lenip saklanır (asla düz metin değil)
+- Login sonrası JWT (JSON Web Token) üretilir
+- Token localStorage'da saklanır, otomatik yenilenir
+- Email doğrulama ile hesap aktifleştirilir
 
 ### Authorization (Yetkilendirme)
 
-**Tanim:** "Ne yapabilirsin?" sorusunun cevabi. Authentication tamamlandiktan sonra kullanicinin hangi kaynaklara erisebilecegine karar verir.
+**Tanım:** "Ne yapabilirsin?" sorusunun cevabı. Authentication tamamlandıktan sonra kullanıcının hangi kaynaklara erişebileceğine karar verir.
 
 **Bu projede:**
-- Login olmamis kullanici sadece **/login** ve **/signup** sayfalarini gorebilir
-- Login olmus kullanici hava durumu sayfasina (**/**) erisebilir
-- ProtectedRoute bileseni bu kontrolu yapar
-- Ileride eklenebilecek RLS (Row Level Security) ile her kullanici sadece kendi verilerini gorebilir
+- Login olmamış kullanıcı sadece **/login** ve **/signup** sayfalarını görebilir
+- Login olmuş kullanıcı hava durumu sayfasına (**/**) erişebilir
+- ProtectedRoute bileşeni bu kontrolü yapar
+- İleride eklenebilecek RLS (Row Level Security) ile her kullanıcı sadece kendi verilerini görebilir
 
-### Kullanilan Guvenlik Teknolojileri
+### Kullanılan Güvenlik Teknolojileri
 
-| Teknoloji | Amac |
+| Teknoloji | Amaç |
 |---|---|
-| **bcrypt hashing** | Sifreler asla duz metin saklanmaz, geriye cevrilemez |
-| **JWT (JSON Web Token)** | Her istekte kim oldugunu kanitlar, server stateless calisir |
-| **HTTPS** | Tum auth verileri sifrelenmis kanaldan gecer |
-| **Email verification** | Hesabin gercek bir email adresine ait oldugunu garantiler |
-| **Row Level Security (RLS)** | Veritabani seviyesinde "her kullanici sadece kendi verisini gorur" garantisi |
+| **bcrypt hashing** | Şifreler asla düz metin saklanmaz, geriye çevrilemez |
+| **JWT (JSON Web Token)** | Her istekte kim olduğunu kanıtlar, server stateless çalışır |
+| **HTTPS** | Tüm auth verileri şifrelenmiş kanaldan geçer |
+| **Email verification** | Hesabın gerçek bir email adresine ait olduğunu garantiler |
+| **Row Level Security (RLS)** | Veritabanı seviyesinde "her kullanıcı sadece kendi verisini görür" garantisi |
 
 ---
 
-## 7. Mimari Genel Bakis
+## 7. Mimari Genel Bakış
 
 ```
-[ Kullanici ]
+[ Kullanıcı ]
      |
      v
 [ React UI ]  <-  Tailwind + shadcn/ui
      |
      v
-[ State Yonetimi ]  <-  useState (App.tsx)
+[ State Yönetimi ]  <-  useState (pages/home.tsx)
      |
      v
-[ API Katmani ]  <-  src/lib/api.ts
+[ API Katmanı ]  <-  src/lib/api.ts
      |
      v
 [ OpenWeather API ]
@@ -199,53 +199,53 @@ Proje ayni zamanda ogrenim amacli:
 
 ### Katmanlar
 
-1. **UI Katmani** (`src/components/`) - Sadece gorsel render, business logic yok
-2. **Veri Katmani** (`src/lib/`) - API cagrilari, tip tanimlari, normalizasyon
-3. **State Katmani** (`App.tsx`) - Uygulamanin tek state kaynagi (single source of truth)
+1. **UI Katmanı** (`src/components/`) - Sadece görsel render, business logic yok
+2. **Veri Katmanı** (`src/lib/`) - API çağrıları, tip tanımları, normalizasyon
+3. **State Katmanı** (`src/pages/home.tsx`) - Hava durumu ekranının tek state kaynağı (single source of truth)
 
 ---
 
-## 8. Basari Kriterleri
+## 8. Başarı Kriterleri
 
-- [x] Kullanici email + sifre ile kayit olabiliyor (Supabase Auth)
-- [x] Email dogrulama ile hesap aktiflestiriliyor
-- [x] Login zorunlulugu var, korumali sayfalara erisim guvenli
-- [x] Cikis yapma calisiyor
-- [x] Kullanici bir sehir aramasi yapip hava durumunu gorebiliyor
-- [x] Sonuc ekrani tum gerekli verileri iceriyor
-- [x] Hata durumlarinda kullanici dostu mesaj gosteriliyor
-- [x] Mobil ve masaustunde responsive calisiyor
-- [x] Hava durumuna gore arka plan degisiyor
-- [x] Kod GitHub'a yuklendi
+- [x] Kullanıcı email + şifre ile kayıt olabiliyor (Supabase Auth)
+- [x] Email doğrulama ile hesap aktifleştiriliyor
+- [x] Login zorunluluğu var, korumalı sayfalara erişim güvenli
+- [x] Çıkış yapma çalışıyor
+- [x] Kullanıcı bir şehir araması yapıp hava durumunu görebiliyor
+- [x] Sonuç ekranı tüm gerekli verileri içeriyor
+- [x] Hata durumlarında kullanıcı dostu mesaj gösteriliyor
+- [x] Mobil ve masaüstünde responsive çalışıyor
+- [x] Hava durumuna göre arka plan değişiyor
+- [x] Kod GitHub'a yüklendi
 - [x] Vercel'de production'a deploy edildi
-- [x] HTTPS uzerinden erisilebilir
+- [x] HTTPS üzerinden erişilebilir
 
 ---
 
-## 9. Olasi Gelistirmeler (Roadmap)
+## 9. Olası Geliştirmeler (Roadmap)
 
-Ileride eklenebilecek ozellikler (mevcut surumde yer almiyor):
+İleride eklenebilecek özellikler (mevcut sürümde yer almıyor):
 
-- [ ] 5 gunluk tahmin (forecast)
-- [ ] Saatlik hava durumu grafigi
+- [ ] 5 günlük tahmin (forecast)
+- [ ] Saatlik hava durumu grafiği
 - [ ] Geolocation API ile otomatik mevcut konum
-- [ ] Sicaklik birimi secimi (C / F)
-- [ ] Coklu dil destegi (i18n)
-- [ ] Favori sehir kaydetme (localStorage)
+- [ ] Sıcaklık birimi seçimi (C / F)
+- [ ] Çoklu dil desteği (i18n)
+- [ ] Favori şehir kaydetme (localStorage)
 - [ ] Hava kalitesi indeksi (AQI)
-- [ ] PWA destegi (offline calisma)
+- [ ] PWA desteği (offline çalışma)
 
 ---
 
-## 10. Kullanici Hikayeleri
+## 10. Kullanıcı Hikayeleri
 
-> **Kullanici 1 (Yolcu):** "Yarin Istanbul'a gidiyorum. Yagmur yagacak mi, yoksa semsiye gerekmiyor mu, hizlica ogrenmek istiyorum."  
-> -> Sehir arar, sonucu gorur, kararini verir.
+> **Kullanıcı 1 (Yolcu):** "Yarın İstanbul'a gidiyorum. Yağmur yağacak mı, yoksa şemsiye gerekmiyor mu, hızlıca öğrenmek istiyorum."  
+> -> Şehir arar, sonucu görür, kararını verir.
 
-> **Kullanici 2 (Gelistirici):** "Yeni bir frontend projesi baslatacagim. Bu projeyi inceleyerek modern stack nasil kuruluyor gormek istiyorum."  
-> -> GitHub'da kodu inceler, README'den teknik detaylari ogrenir.
+> **Kullanıcı 2 (Geliştirici):** "Yeni bir frontend projesi başlatacağım. Bu projeyi inceleyerek modern stack nasıl kuruluyor görmek istiyorum."  
+> -> GitHub'da kodu inceler, README'den teknik detayları öğrenir.
 
 ---
 
-**Dokuman Sahibi:** [@znpdilek](https://github.com/znpdilek)  
-**Son Guncelleme:** 2026-04-27
+**Doküman Sahibi:** [@znpdilek](https://github.com/znpdilek)  
+**Son Güncelleme:** 2026-04-27

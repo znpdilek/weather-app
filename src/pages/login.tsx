@@ -25,7 +25,7 @@ export function LoginPage() {
       await signIn(email, password);
       navigate(from, { replace: true });
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Giris yapilamadi.";
+      const message = err instanceof Error ? err.message : "Giriş yapılamadı.";
       setError(translateAuthError(message));
     } finally {
       setLoading(false);
@@ -49,14 +49,14 @@ export function LoginPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Modern Weather App</h1>
-            <p className="text-sm text-muted-foreground">Giris yap, hava durumunu gor</p>
+            <p className="text-sm text-muted-foreground">Giriş yap, hava durumunu gör</p>
           </div>
         </div>
 
         <Card className="border-border/60 bg-card/85 backdrop-blur-md">
           <CardHeader>
-            <CardTitle>Giris Yap</CardTitle>
-            <CardDescription>Email ve sifren ile devam et</CardDescription>
+            <CardTitle>Giriş Yap</CardTitle>
+            <CardDescription>Email ve şifren ile devam et</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -77,7 +77,7 @@ export function LoginPage() {
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="password" className="text-sm font-medium text-foreground">
-                  Sifre
+                  Şifre
                 </label>
                 <Input
                   id="password"
@@ -99,14 +99,14 @@ export function LoginPage() {
 
               <Button type="submit" disabled={loading} className="mt-2 gap-2">
                 <LogIn className="h-4 w-4" />
-                {loading ? "Giris yapiliyor..." : "Giris Yap"}
+                {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
               </Button>
             </form>
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
-              Hesabin yok mu?{" "}
+              Hesabın yok mu?{" "}
               <Link to="/signup" className="font-medium text-primary hover:underline">
-                Kayit ol
+                Kayıt ol
               </Link>
             </p>
           </CardContent>
@@ -118,9 +118,9 @@ export function LoginPage() {
 
 function translateAuthError(message: string) {
   const lower = message.toLowerCase();
-  if (lower.includes("invalid login credentials")) return "Email veya sifre hatali.";
-  if (lower.includes("email not confirmed")) return "Email adresini henuz dogrulamadin.";
-  if (lower.includes("user already registered")) return "Bu email ile zaten kayit yapilmis.";
-  if (lower.includes("password should be at least")) return "Sifre en az 6 karakter olmali.";
+  if (lower.includes("invalid login credentials")) return "Email veya şifre hatalı.";
+  if (lower.includes("email not confirmed")) return "Email adresini henüz doğrulamadın.";
+  if (lower.includes("user already registered")) return "Bu email ile zaten kayıt yapılmış.";
+  if (lower.includes("password should be at least")) return "Şifre en az 6 karakter olmalı.";
   return message;
 }

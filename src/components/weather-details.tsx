@@ -18,7 +18,7 @@ export function WeatherDetails({ data }: WeatherDetailsProps) {
       <div className="rounded-lg border border-border/70 bg-secondary/50 p-3">
         <div className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
           <Wind className="h-4 w-4" />
-          Ruzgar
+          Rüzgar
         </div>
         <p className="text-lg font-semibold">{data.windSpeed} km/h</p>
       </div>

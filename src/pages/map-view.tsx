@@ -11,7 +11,7 @@ export function MapViewPage() {
         fallback={
           <div className="flex min-h-[min(720px,calc(100dvh-4.5rem))] flex-1 flex-col items-center justify-center rounded-lg border border-border/50 bg-secondary/25">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <p className="mt-4 text-sm text-muted-foreground">Harita bilesenleri yukleniyor...</p>
+            <p className="mt-4 text-sm text-muted-foreground">Harita bileşenleri yükleniyor...</p>
           </div>
         }
       >

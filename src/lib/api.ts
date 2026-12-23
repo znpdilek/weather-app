@@ -15,7 +15,7 @@ export interface CitySuggestion {
 function getApiKey(): string {
   const apiKey = import.meta.env.VITE_OPENWEATHER_API_KEY;
   if (!apiKey) {
-    throw new Error("API key bulunamadi. Lutfen .env dosyani kontrol et.");
+    throw new Error("API key bulunamadı. Lütfen .env dosyanı kontrol et.");
   }
   return apiKey;
 }
@@ -45,7 +45,7 @@ export async function reverseGeocodeDetail(
 
   const response = await fetch(url.toString(), { signal });
   if (!response.ok) {
-    throw new Error("Konumdan yer adi alinamadi.");
+    throw new Error("Konumdan yer adı alınamadı.");
   }
   const rows = (await response.json()) as Array<{
     name?: string;
@@ -56,7 +56,7 @@ export async function reverseGeocodeDetail(
   }>;
   const row = rows[0];
   if (!row?.name || !row.country) {
-    throw new Error("Yer adı bulunamadi.");
+    throw new Error("Yer adı bulunamadı.");
   }
   return {
     lat: row.lat ?? lat,
@@ -102,11 +102,11 @@ export async function reverseGeocodeCountry(lat: number, lon: number): Promise<s
 
   const response = await fetch(url.toString());
   if (!response.ok) {
-    throw new Error("Konumdan ulke bilgisi alinamadi.");
+    throw new Error("Konumdan ülke bilgisi alınamadı.");
   }
   const rows = (await response.json()) as Array<{ country?: string }>;
   const code = rows[0]?.country;
-  if (!code) throw new Error("Ulke kodu bulunamadi.");
+  if (!code) throw new Error("Ülke kodu bulunamadı.");
   return code.toUpperCase();
 }
 
@@ -121,9 +121,9 @@ export async function fetchWeatherByCity(city: string): Promise<WeatherData> {
   const response = await fetch(url.toString());
   if (!response.ok) {
     if (response.status === 404) {
-      throw new Error("Sehir bulunamadi. Lutfen sehir adini kontrol et.");
+      throw new Error("Şehir bulunamadı. Lütfen şehir adını kontrol et.");
     }
-    throw new Error("Hava durumu verisi alinamadi. Lutfen tekrar dene.");
+    throw new Error("Hava durumu verisi alınamadı. Lütfen tekrar dene.");
   }
 
   const payload = (await response.json()) as OpenWeatherResponse;
@@ -141,7 +141,7 @@ export async function fetchWeatherByCoords(lat: number, lon: number): Promise<We
 
   const response = await fetch(url.toString());
   if (!response.ok) {
-    throw new Error("Hava durumu verisi alinamadi. Lutfen tekrar dene.");
+    throw new Error("Hava durumu verisi alınamadı. Lütfen tekrar dene.");
   }
 
   const payload = (await response.json()) as OpenWeatherResponse;

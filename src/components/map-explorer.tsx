@@ -180,8 +180,8 @@ export default function MapExplorer() {
         setWeather({ ...w, city: headline, country: detail.country });
         setWiki(land);
       } catch {
-        setRegionTitle("Konum algilanamadi");
-        setRegionSubtitle("Karada baska bir nokta deneyin.");
+        setRegionTitle("Konum algılanamadı");
+        setRegionSubtitle("Karada başka bir nokta deneyin.");
         setWeather(null);
         setWiki(null);
       } finally {

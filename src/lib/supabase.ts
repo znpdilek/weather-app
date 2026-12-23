@@ -5,7 +5,7 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error(
-    "Supabase environment variables eksik. Lutfen .env dosyasini kontrol et."
+    "Supabase environment variables eksik. Lütfen .env dosyasını kontrol et."
   );
 }
 

@@ -19,7 +19,7 @@ export function HomePage() {
       const data = await fetchWeatherByCoords(city.lat, city.lon);
       setWeather({ ...data, city: city.name, country: city.country });
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Beklenmeyen bir hata olustu.";
+      const message = err instanceof Error ? err.message : "Beklenmeyen bir hata oluştu.";
       setError(message);
       setWeather(null);
     } finally {
@@ -36,7 +36,7 @@ export function HomePage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Modern Weather App</h1>
-            <p className="text-sm text-muted-foreground">Sehir bazli anlik hava durumu takip uygulamasi</p>
+            <p className="text-sm text-muted-foreground">Şehir bazlı anlık hava durumu takip uygulaması</p>
           </div>
         </div>
       </header>

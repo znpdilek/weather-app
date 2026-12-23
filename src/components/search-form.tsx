@@ -119,8 +119,8 @@ export function SearchForm({ onSelectCity, loading }: SearchFormProps) {
           onChange={(event) => setQuery(event.target.value)}
           onFocus={() => suggestions.length > 0 && setOpen(true)}
           onKeyDown={handleKeyDown}
-          placeholder="Sehir ara (ornek: Istanbul, Adana, Paris...)"
-          aria-label="Sehir arama"
+          placeholder="Şehir ara (örnek: İstanbul, Adana, Paris...)"
+          aria-label="Şehir arama"
           aria-autocomplete="list"
           aria-expanded={showDropdown}
           autoComplete="off"
@@ -176,7 +176,7 @@ export function SearchForm({ onSelectCity, loading }: SearchFormProps) {
 
       {showEmpty && (
         <div className="absolute z-30 mt-2 w-full rounded-xl border border-border/70 bg-card/95 px-4 py-3 text-sm text-muted-foreground shadow-2xl backdrop-blur">
-          "{query}" ile baslayan sehir bulunamadi.
+          "{query}" ile başlayan şehir bulunamadı.
         </div>
       )}
     </div>

@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) {
-    throw new Error("useAuth, AuthProvider icinde kullanilmali");
+    throw new Error("useAuth, AuthProvider içinde kullanılmalı");
   }
   return ctx;
 }

@@ -25,7 +25,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
       </NavLink>
       <NavLink to="/map" onClick={onNavigate} className={({ isActive }) => cn(base, isActive && active)}>
         <Map className="h-4 w-4" />
-        Harita gorunumu
+        Harita görünümü
       </NavLink>
     </SidebarGroup>
   );
@@ -66,7 +66,7 @@ export function MainLayout() {
               size="icon"
               className="hidden md:inline-flex"
               aria-expanded={desktopSidebarOpen}
-              aria-label={desktopSidebarOpen ? "Yan menuyu kapat" : "Yan menuyu ac"}
+              aria-label={desktopSidebarOpen ? "Yan menüyü kapat" : "Yan menüyü aç"}
               onClick={() => setDesktopSidebarOpen((o) => !o)}
             >
               {desktopSidebarOpen ? (

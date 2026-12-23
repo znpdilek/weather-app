@@ -8,7 +8,7 @@ export function UserMenu() {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-card/70 px-3 py-2 backdrop-blur">
       <div className="flex flex-col text-right text-xs">
-        <span className="text-muted-foreground">Giris yapildi</span>
+        <span className="text-muted-foreground">Giriş yapıldı</span>
         <span className="max-w-[200px] truncate text-foreground" title={user?.email ?? ""}>
           {user?.email ?? "Bilinmeyen"}
         </span>
@@ -17,11 +17,11 @@ export function UserMenu() {
         variant="ghost"
         size="sm"
         onClick={() => signOut()}
-        aria-label="Cikis yap"
+        aria-label="Çıkış yap"
         className="gap-2"
       >
         <LogOut className="h-4 w-4" />
-        Cikis
+        Çıkış
       </Button>
     </div>
   );

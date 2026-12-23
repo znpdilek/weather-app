@@ -22,11 +22,11 @@ export function SignupPage() {
     setError(null);
 
     if (password !== passwordConfirm) {
-      setError("Sifreler eslesmiyor.");
+      setError("Şifreler eşleşmiyor.");
       return;
     }
     if (password.length < 6) {
-      setError("Sifre en az 6 karakter olmali.");
+      setError("Şifre en az 6 karakter olmalı.");
       return;
     }
 
@@ -36,7 +36,7 @@ export function SignupPage() {
       setSuccess(true);
       setTimeout(() => navigate("/login", { replace: true }), 4000);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Kayit yapilamadi.";
+      const message = err instanceof Error ? err.message : "Kayıt yapılamadı.";
       setError(translateAuthError(message));
     } finally {
       setLoading(false);
@@ -60,23 +60,23 @@ export function SignupPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Modern Weather App</h1>
-            <p className="text-sm text-muted-foreground">Hesap olustur, hemen baslayalim</p>
+            <p className="text-sm text-muted-foreground">Hesap oluştur, hemen başlayalım</p>
           </div>
         </div>
 
         <Card className="border-border/60 bg-card/85 backdrop-blur-md">
           <CardHeader>
-            <CardTitle>Kayit Ol</CardTitle>
-            <CardDescription>Email ve sifre ile yeni bir hesap olustur</CardDescription>
+            <CardTitle>Kayıt Ol</CardTitle>
+            <CardDescription>Email ve şifre ile yeni bir hesap oluştur</CardDescription>
           </CardHeader>
           <CardContent>
             {success ? (
               <div className="flex flex-col gap-3 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-4 text-sm text-emerald-200">
-                <p className="font-medium">Kayit basarili!</p>
+                <p className="font-medium">Kayıt başarılı!</p>
                 <p>
-                  <strong>{email}</strong> adresine bir dogrulama maili gonderdik. Linke tikla, sonra giris yapabilirsin.
+                  <strong>{email}</strong> adresine bir doğrulama maili gönderdik. Linke tıkla, sonra giriş yapabilirsin.
                 </p>
-                <p className="text-xs text-emerald-300/70">4 saniye icinde giris sayfasina yonlendirilirsin...</p>
+                <p className="text-xs text-emerald-300/70">4 saniye içinde giriş sayfasına yönlendirilirsin...</p>
               </div>
             ) : (
             <>
@@ -98,7 +98,7 @@ export function SignupPage() {
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="password" className="text-sm font-medium text-foreground">
-                  Sifre
+                  Şifre
                 </label>
                 <Input
                   id="password"
@@ -114,7 +114,7 @@ export function SignupPage() {
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="passwordConfirm" className="text-sm font-medium text-foreground">
-                  Sifre (tekrar)
+                  Şifre (tekrar)
                 </label>
                 <Input
                   id="passwordConfirm"
@@ -136,14 +136,14 @@ export function SignupPage() {
 
               <Button type="submit" disabled={loading} className="mt-2 gap-2">
                 <UserPlus className="h-4 w-4" />
-                {loading ? "Kayit yapiliyor..." : "Kayit Ol"}
+                {loading ? "Kayıt yapılıyor..." : "Kayıt Ol"}
               </Button>
             </form>
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
-              Zaten hesabin var mi?{" "}
+              Zaten hesabın var mı?{" "}
               <Link to="/login" className="font-medium text-primary hover:underline">
-                Giris yap
+                Giriş yap
               </Link>
             </p>
             </>
@@ -157,8 +157,8 @@ export function SignupPage() {
 
 function translateAuthError(message: string) {
   const lower = message.toLowerCase();
-  if (lower.includes("user already registered")) return "Bu email ile zaten kayit yapilmis.";
-  if (lower.includes("password should be at least")) return "Sifre en az 6 karakter olmali.";
-  if (lower.includes("invalid email")) return "Gecersiz email adresi.";
+  if (lower.includes("user already registered")) return "Bu email ile zaten kayıt yapılmış.";
+  if (lower.includes("password should be at least")) return "Şifre en az 6 karakter olmalı.";
+  if (lower.includes("invalid email")) return "Geçersiz email adresi.";
   return message;
 }
