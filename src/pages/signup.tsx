@@ -59,7 +59,7 @@ export function SignupPage() {
             <CloudSun className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Modern Weather App</h1>
+            <h1 className="text-2xl font-bold tracking-tight">Rotahava</h1>
             <p className="text-sm text-muted-foreground">Hesap oluştur, hemen başlayalım</p>
           </div>
         </div>

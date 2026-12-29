@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchPlace, fetchRoute, fetchStopsWeather } from "@/lib/api";
+import type { TripPoint } from "@/lib/trip-params";
 import type { StopWeather, TripRoute } from "@shared/weather";
-
-export interface TripPoint {
-  name: string;
-  lat: number;
-  lon: number;
-}
 
 export interface TripData {
   route: TripRoute;

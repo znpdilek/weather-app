@@ -11,6 +11,7 @@ import { FavoriteButton } from "@/components/favorite-button";
 import { FavoritesBar } from "@/components/favorites-bar";
 import { useFavorites } from "@/hooks/use-favorites";
 import { supabase } from "@/lib/supabase";
+import { TripPromo } from "@/components/trip-promo";
 import { Button } from "@/components/ui/button";
 import { findCurrentCity } from "@/lib/location";
 import { fetchAirQuality, fetchForecast, fetchWeather, type CitySuggestion } from "@/lib/api";
@@ -103,8 +104,8 @@ export function HomePage() {
             <CloudSun className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Modern Weather App</h1>
-            <p className="text-sm text-muted-foreground">Şehir bazlı anlık hava durumu takip uygulaması</p>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Rotahava</h1>
+            <p className="text-sm text-muted-foreground">Şehrinin ve yolunun hava durumu</p>
           </div>
         </div>
       </header>
@@ -163,6 +164,7 @@ export function HomePage() {
                 )
               }
             />
+            <TripPromo from={city} />
             {forecast === null && <p className="text-sm text-muted-foreground">Tahmin yükleniyor...</p>}
             {forecast === "error" && (
               <p className="text-sm text-muted-foreground">Tahmin şu anda alınamadı. Lütfen daha sonra tekrar dene.</p>

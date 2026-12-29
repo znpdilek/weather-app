@@ -1,5 +1,7 @@
 # Ürün Gereksinim Belgesi (PRD)
 
+> **Arşiv belgesi.** Nisan 2026'daki ilk sürümün planıdır; güncel özellikler ve mimari için [README](README.md) dosyasına bak.
+
 **Proje Adı:** Modern Weather App  
 **Tip:** Web Uygulaması  
 **Versiyon:** 1.0.0

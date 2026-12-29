@@ -1,245 +1,97 @@
-# Modern Weather App
+# Rotahava (Weather App)
 
-Şehir bazlı, anlık hava durumu gösteren modern bir web uygulaması. Canlı veriyi kendi sunucu fonksiyonları üzerinden Open-Meteo'dan alır, hava koşullarına göre AI ile üretilmiş arka plan görselleri kullanır.
+**English** | [Türkçe](README.tr.md)
 
 [![CI](https://github.com/znpdilek/weather-app/actions/workflows/ci.yml/badge.svg)](https://github.com/znpdilek/weather-app/actions/workflows/ci.yml)
 
-**Canlı demo:** [weather-app-iota-eight-56.vercel.app](https://weather-app-iota-eight-56.vercel.app) (hesap gerekmez)
+A full-stack weather app that answers a question ordinary forecasts don't: **what will the weather be at each point of my drive, at the time I get there, and would leaving at another hour be better?**
 
-![Modern Weather App](public/og.jpg)
+**[Live demo](https://weather-app-iota-eight-56.vercel.app)** · **[Try a sample trip](https://weather-app-iota-eight-56.vercel.app/yol?nereden=41.00,39.72,Trabzon&nereye=39.90,41.27,Erzurum)** · no account needed
 
----
+> *Rotahava* combines the Turkish words *rota* (route) and *hava* (weather). The project was previously called **Modern Weather App**; the repository keeps the name `weather-app`. The interface is in Turkish.
 
-## Özellikler
-
-- **Kullanıcı authentication** - Email + şifre ile kayıt ve giriş (Supabase Auth)
-- **Misafir erişimi** - Hava durumu ve harita giriş yapmadan kullanılabilir
-- **Email doğrulama** - Kayıt sonrası gelen email linki ile hesap aktive edilir
-- **Şehir araması** - Dünyanın herhangi bir şehri için anlık hava durumu
-- **Tahmin** - 24 saatlik sıcaklık ve yağış ihtimali grafiği, 7 günlük tahmin
-- **Hava kalitesi ve UV** - Avrupa indeksi, PM2.5/PM10 ve günün en yüksek UV değeri
-- **Konumumu kullan** - İzinle, ~1 km'ye yuvarlanmış koordinatla bulunduğun yerin havası
-- **Favoriler** - Giriş yapan kullanıcı şehirlerini hesabına kaydeder; Postgres satır düzeyi güvenlik (RLS) sayesinde herkes yalnızca kendi listesini görür
-- **Yol havası** - Rota üzerindeki her noktanın varış saatindeki havası; sis, buzlanma, kar, yağmur ve rüzgâra göre daha uygun çıkış saati önerisi
-- **°C / °F** - Seçim tarayıcıda hatırlanır
-- **Detaylı veri** - Sıcaklık, hissedilen, nem, rüzgar hızı
-- **Dinamik arka planlar** - Hava durumuna göre AI ile üretilmiş 6 farklı görsel (güneşli, bulutlu, yağmurlu, karlı, fırtınalı, sisli)
-- **Responsive** - Mobil, tablet ve masaüstünde sorunsuz çalışır
-- **Hızlı** - Vite ile build, Vercel CDN üzerinde dağıtılıyor
-- **Hata yönetimi** - Geçersiz şehir, ağ hatası gibi durumlar için kullanıcı dostu mesajlar
-- **Erişilebilir** - prefers-reduced-motion desteği, semantic HTML, ARIA etiketleri
-
-## Harita görünümü (`/map`)
-
-- Sol menüden **Harita görünümü** ile gidilir.
-- Varsayılan olarak **dünya** görünümü (**Leaflet**, **OSM** karoları); konum izni istenmez.
-- **Üst arama** ile şehir seçince harita `flyTo` ile odaklanır; aynı popover akışı açılır; hareket/zoom başlayınca çubuk gizlenir, durunca yeniden görünür.
-- Haritaya **tıklanan nokta**: **Photon** (OpenStreetMap) ile yer adı / il / ülke; **anlık hava** tıklanan nokta için. Yerleşim yoksa (açık deniz) yalnızca hava durumu gösterilir.
-- **Popover**: **[Wikipedia REST](https://en.wikipedia.org/api/rest_v1/)** ile önce Türkçe wiki, yoksa İngilizce; dışına tıklayınca ya da Esc ile kapanır. Masaüstü sol menüyü başlıktaki ok ile aç/kapa yapabilirsiniz.
-- İsteğe bağlı: `src/lib/admin-boundaries.ts` içinde geoBoundaries ADM1 GeoJSON yardımcıları saklı; mevcut `/map` katmanı tile + tıklama üzerinden çalışır.
-
-**Kaynak notu:** Wikimedia kullanım koşullarına uyun; akademik/demo amaçlı uygun atıf yapın.
-
----
-
-## Teknoloji Yığını
-
-| Katman | Teknoloji |
+| Trip weather | City weather |
 |---|---|
-| Frontend | [React 18](https://react.dev) + [TypeScript](https://www.typescriptlang.org) |
-| Build Tool | [Vite 8](https://vitejs.dev) |
-| Stil | [Tailwind CSS 3](https://tailwindcss.com) |
-| UI Bileşenleri | [shadcn/ui](https://ui.shadcn.com) — Button, Input, Card, Badge, Sidebar, Sheet, Separator, Popover |
-| Harita | [Leaflet](https://leafletjs.com), [react-leaflet](https://react-leaflet.js.org) |
-| Routing | [React Router 7](https://reactrouter.com) |
-| Authentication | [Supabase Auth](https://supabase.com/auth) |
-| Veritabanı | [Supabase Postgres](https://supabase.com/database) + Row Level Security |
-| İkonlar | [lucide-react](https://lucide.dev) |
-| Sunucu | [Vercel Functions](https://vercel.com/docs/functions) (TypeScript) |
-| Hava verisi | [Open-Meteo](https://open-meteo.com) (CC BY 4.0); hava kalitesi [CAMS](https://atmosphere.copernicus.eu) |
-| Şehir arama | [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) / GeoNames |
-| Haritada yer adı | [Photon](https://photon.komoot.io), yanıt vermezse [Nominatim](https://nominatim.org) / OpenStreetMap |
-| Rota | [OSRM](https://project-osrm.org) / [FOSSGIS sunucusu](https://routing.openstreetmap.de/about.html), OpenStreetMap verisi |
-| Test | [Vitest](https://vitest.dev) (`npm test`) |
-| Görsel Üretimi | AI ile üretilmiş arka plan görselleri |
-| Deploy | [Vercel](https://vercel.com) |
-| Kod denetimi | [ESLint](https://eslint.org) + [typescript-eslint](https://typescript-eslint.io) |
-| Versiyon Kontrol | Git + GitHub; her gönderimde lint, test ve build çalıştıran GitHub Actions |
+| ![Trip from Trabzon to Erzurum: departure times compared, with weather at each stop](docs/screenshots/trip.jpg) | ![Current weather, trip shortcut and 24-hour chart for Istanbul](docs/screenshots/home.jpg) |
 
----
+## Features
 
-## Klasör Yapısı
+- **Trip weather:** splits a driving route into stops about 45 minutes apart, shows the forecast for each arrival time, and compares nearby departure times by fog, ice, snow, rain and wind
+- **City weather:** current conditions, 24-hour chart, 7-day forecast, air quality and UV
+- **World map:** click anywhere for local weather
+- **Accounts:** email sign-up and favourite cities saved per user
+- **Location and units:** optional geolocation (rounded to about 1 km before it is sent), °C / °F
 
-```
-weather-app/
-  api/                       # Sunucu uç noktaları: /api/weather, /api/forecast, /api/air-quality, /api/route, /api/route-weather, /api/place, /api/search
-  server/                    # Doğrulama, hata yönetimi, dış servis istemcileri
-  shared/                    # Sunucu ve arayüzün ortak tipleri
-  supabase/
-    migrations/              # Veritabanı şeması ve güvenlik kuralları
-    tests/                   # Güvenlik kurallarının SQL testi
-  public/
-    backgrounds/             # AI ile üretilmiş hava durumu görselleri
-      clear.webp
-      clouds.webp
-      rain.webp
-      snow.webp
-      thunder.webp
-      mist.webp
-    og.jpg                   # Sosyal medya önizlemesi
-  src/
-    components/
-      ui/                    # shadcn/ui bileşenleri
-        button.tsx
-        input.tsx
-        card.tsx
-        badge.tsx
-        popover.tsx
-        sheet.tsx
-        separator.tsx
-        sidebar.tsx
-      layout/
-        main-layout.tsx      # Sidebar + Sheet (mobil) + Outlet
-      map-explorer.tsx       # Leaflet + GeoJSON + Popover
-      search-form.tsx        # Şehir arama
-      status-state.tsx       # Loading / error / idle durumları
-      user-menu.tsx          # Kullanıcı email + çıkış butonu
-      weather-card.tsx       # Hava durumu kartı
-      weather-details.tsx    # Detay metrikleri
-    contexts/
-      auth-context.tsx       # Auth state'i tüm uygulamada paylaşır
-    pages/
-      home.tsx               # Ana sayfa (hava arama + BackgroundShell)
-      trip.tsx               # Yol havası sayfası
-      map-view.tsx           # Harita sayfası (lazy MapExplorer)
-      login.tsx              # Giriş sayfası
-      signup.tsx             # Kayıt sayfası
-    lib/
-      api.ts                 # /api istemcisi + şehir arama
-      admin-boundaries.ts    # geoBoundaries ADM1 URL + cache
-      landmark.ts            # Wikipedia özet API
-      supabase.ts            # Supabase client yapılandırması
-      weather.ts             # Tip tanımları + yardımcı fonksiyonlar
-      utils.ts               # cn() yardımcı fonksiyonu
-    App.tsx                  # Routing yapılandırması
-    main.tsx                 # Giriş noktası (Router + AuthProvider)
-    index.css                # Tailwind direktifleri + tema değişkenleri
-  .env.example
-  tailwind.config.ts
-  vite.config.ts
-  package.json
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Router, Leaflet |
+| Backend | Vercel Functions (TypeScript) |
+| Database and auth | Supabase: PostgreSQL with Row Level Security, email authentication |
+| Quality | Vitest, ESLint, GitHub Actions |
+| Data | Open-Meteo, CAMS, OSRM, Photon and Nominatim (OpenStreetMap) |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[React app] -->|/api/*| CDN[Vercel CDN cache]
+  CDN --> FN[Vercel Functions]
+  FN --> OM[Open-Meteo<br/>weather, air quality, city search]
+  FN --> OSRM[OSRM<br/>driving routes]
+  FN --> GEO[Photon, then Nominatim<br/>place names]
+  UI -->|user session| DB[(Supabase<br/>Auth + PostgreSQL)]
 ```
 
----
+The browser requests forecasts, routes and place names through the app's own API. The functions validate input, call the providers, convert their responses to [shared types](shared/weather.ts), and set how long the CDN may cache each result.
 
-## Lokal Kurulum
+## Engineering decisions
 
-### Gereksinimler
+- **Departure times are compared in the browser.** The API returns the route and hourly weather for every stop once, so changing the departure time needs no new request. The rules are pure functions in [`src/lib/trip.ts`](src/lib/trip.ts), covered by [unit tests](src/lib/trip.test.ts).
+- **Stops are spaced by time, not distance.** A mountain road and a motorway get the detail they need. See [`server/route-stops.ts`](server/route-stops.ts).
+- **The database enforces privacy.** Row Level Security lets users read, add and delete only their own favourites, and guests have no access. See the [migration](supabase/migrations/20261229000000_create_favorites.sql) and its [SQL test](supabase/tests/favorites_rls.sql).
+- **Free services can fail.** Place names fall back to a second provider, forecast or air quality errors don't hide the current weather, and caching keeps usage low (10 minutes for current weather, 1 day for routes).
+- **Provider results are checked.** OSRM can report success for an unreachable destination by moving it to the nearest road. The API rejects such routes instead of showing a wrong one. See [`server/route.ts`](server/route.ts).
 
-- [Node.js](https://nodejs.org) 24
-- [npm](https://www.npmjs.com) (Node ile birlikte gelir)
-- [Supabase](https://supabase.com) projesi (isteğe bağlı, yalnızca üyelik ve favoriler için)
+## Known limits
 
-### Adımlar
+- Travel times exclude traffic and breaks. Trips are limited to 1,500 km and departures within three days.
+- The risk thresholds are my own simplified rules, not official road warnings.
+- Automated tests cover the trip logic. There are no end-to-end UI tests yet.
+
+## Run locally
+
+Requires Node.js 24.
 
 ```bash
-# 1. Repo'yu klonla
 git clone https://github.com/znpdilek/weather-app.git
 cd weather-app
-
-# 2. Bağımlılıkları kur
 npm install
-
-# 3. (İsteğe bağlı) Üyelik için ortam değişkenlerini ayarla
-cp .env.example .env
-# .env dosyasını aç ve VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY değerlerini gir
-# Favoriler için supabase/migrations içindeki SQL'i Supabase SQL Editor'de çalıştır
-
-# 4. Geliştirme sunucusunu başlat
 npm run dev
 ```
 
-Tarayıcıda `http://localhost:5173` adresini aç.
+Open `http://localhost:5173`. No API keys are needed. To enable accounts and favourites, copy `.env.example` to `.env`, add your Supabase project values, and run the SQL in `supabase/migrations`.
 
-### Diğer komutlar
-
-| Komut | Açıklama |
+| Command | Purpose |
 |---|---|
-| `npm run dev` | Geliştirme sunucusunu başlatır (HMR ile) |
-| `npm run build` | Production için optimize edilmiş build oluşturur |
-| `npm run preview` | Production build'i lokalde önizler |
-| `npm run lint` | ESLint ile kodu denetler |
-| `npm test` | Vitest testlerini çalıştırır |
+| `npm run dev` | Development server, including the API |
+| `npm test` | Unit tests |
+| `npm run lint` | ESLint |
+| `npm run build` | Type check and production build |
 
----
-
-## Mimari Kararlar
-
-### 1. Veri katmanı ayrımı (`src/lib/`)
-
-API çağrıları, tip tanımları ve veri normalizasyonu UI'dan ayrı bir katmana taşındı. `src/components/` sadece görsel sunumdan sorumlu.
+## Project structure
 
 ```
-api/ + server/              -> Dış servisler, doğrulama, önbellek
-src/lib/api.ts              -> /api istekleri
-shared/weather.ts           -> Ortak tip tanımları
-src/components/*            -> Sadece UI
+api/        HTTP endpoints (Vercel Functions)
+server/     Validation, provider clients, route sampling
+shared/     Types shared by the API and the UI
+src/        React app: pages, components, hooks, lib
+supabase/   Database migration and security test
 ```
 
-### 2. Veri normalizasyonu
+## Credits
 
-Dış servislerin yanıtı sunucuda (`server/open-meteo.ts`, `server/geocoding.ts`, `server/photon.ts`, `server/nominatim.ts`) `shared/weather.ts` içindeki sade tiplere dönüştürülür. Sağlayıcı değişse bile arayüz etkilenmez. Yanıtlar CDN'de önbelleğe alınır (hava 10 dakika, tahmin 15 dakika, hava kalitesi 30 dakika, yer adı ve arama 1 gün); koordinatlar ~1 km'ye yuvarlandığı için yakın istekler aynı kaydı kullanır.
+Weather by [Open-Meteo](https://open-meteo.com) (CC BY 4.0), city search data by [GeoNames](https://www.geonames.org), air quality by [CAMS](https://atmosphere.copernicus.eu), routes by [OSRM](https://project-osrm.org) on the [FOSSGIS server](https://routing.openstreetmap.de/about.html), map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), place images from [Wikipedia](https://www.wikipedia.org). Background images were generated with AI.
 
-### 3. Hava durumu -> görsel eşlemesi
-
-`getWeatherImage(condition)` fonksiyonu `condition` alanını uygun arka plan görseline eşler. Yeni bir hava durumu eklemek için sadece bu fonksiyon ve `public/backgrounds/` güncellenir.
-
-### 4. Tema sistemi
-
-Tüm renkler `src/index.css` içinde CSS değişkenleri olarak tanımlandı (HSL formatında). Tek bir değişkeni değiştirerek tüm uygulamanın temasını değiştirebilirsin.
-
-```css
-:root {
-  --primary: 198 93% 60%;
-  --background: 222 47% 8%;
-  /* ... */
-}
-```
-
-### 5. Tip güvenliği
-
-Tüm proje TypeScript ile yazıldı. API yanıtları, props, state - hepsi tipli. Build aşamasında (`tsc -b`) tip hataları yakalanır.
-
----
-
-## Deploy
-
-Proje [Vercel](https://vercel.com) üzerinde otomatik olarak deploy edilir. `main` branch'e her push işleminden sonra Vercel otomatik build başlatır.
-
-### Ortam değişkenleri
-
-Vercel dashboard -> Project Settings -> Environment Variables:
-
-| Anahtar | Değer | Ortamlar |
-|---|---|---|
-| `VITE_SUPABASE_URL` | Supabase proje URL'i | Production, Preview |
-| `VITE_SUPABASE_ANON_KEY` | Supabase anon (publishable) key | Production, Preview |
-
-### Build ayarları
-
-Vercel otomatik olarak Vite'i algılar:
-
-- **Framework preset:** Vite
-- **Build command:** `npm run build`
-- **Output directory:** `dist`
-- **Install command:** `npm install`
-
----
-
-## Lisans
-
-Bu proje eğitim amaçlı geliştirilmiştir.
-
----
-
-**Geliştiren:** [@znpdilek](https://github.com/znpdilek)
+Built by [@znpdilek](https://github.com/znpdilek).

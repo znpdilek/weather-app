@@ -6,9 +6,10 @@ import { SearchForm } from "@/components/search-form";
 import { StatusState } from "@/components/status-state";
 import { TripResult } from "@/components/trip-result";
 import { Button } from "@/components/ui/button";
-import { useTrip, type TripPoint } from "@/hooks/use-trip";
+import { useTrip } from "@/hooks/use-trip";
 import { weekdayName } from "@/lib/dates";
 import { localToUnix, unixToLocal } from "@/lib/trip";
+import { formatTripPoint, parseTripPoint, type TripPoint } from "@/lib/trip-params";
 
 const EXAMPLES: Array<{ from: TripPoint; to: TripPoint }> = [
   { from: { name: "Trabzon", lat: 41, lon: 39.72 }, to: { name: "Erzurum", lat: 39.9, lon: 41.27 } },
@@ -19,16 +20,6 @@ const DAYS = 3;
 const HOURS = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, "0")}:00`);
 const SELECT_CLASS =
   "h-12 w-full rounded-md border border-input bg-card px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
-/** Adresteki "41,39.72,Trabzon" değerini okur; bozuksa null. */
-function parsePoint(raw: string | null): TripPoint | null {
-  const match = /^(-?[\d.]+),(-?[\d.]+),(.{1,80})$/.exec(raw ?? "");
-  if (!match) return null;
-  const [lat, lon] = [Number(match[1]), Number(match[2])];
-  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon, name: match[3] } : null;
-}
-
-const formatPoint = ({ lat, lon, name }: TripPoint) => `${lat.toFixed(2)},${lon.toFixed(2)},${name}`;
 
 const currentTime = () => Math.floor(Date.now() / 1000);
 
@@ -46,8 +37,8 @@ export function TripPage() {
   const [params, setParams] = useSearchParams();
   const fromParam = params.get("nereden");
   const toParam = params.get("nereye");
-  const from = parsePoint(fromParam);
-  const to = parsePoint(toParam);
+  const from = parseTripPoint(fromParam);
+  const to = parseTripPoint(toParam);
   const { data, names, loading, error } = useTrip(from, to);
 
   // Rota gelene kadar kullanıcının, sonra çıkış yerinin saat dilimi geçerlidir.
@@ -73,8 +64,8 @@ export function TripPage() {
 
   const showTrip = (nextFrom: TripPoint, nextTo: TripPoint) =>
     setParams((current) => {
-      current.set("nereden", formatPoint(nextFrom));
-      current.set("nereye", formatPoint(nextTo));
+      current.set("nereden", formatTripPoint(nextFrom));
+      current.set("nereye", formatTripPoint(nextTo));
       return current;
     });
 
@@ -122,7 +113,7 @@ export function TripPage() {
       </div>
 
       <main className="mt-6 flex w-full flex-col items-center gap-4">
-        {!from && !to && (
+        {(!from || !to) && (
           <div className="flex w-full max-w-xl flex-wrap items-center gap-2 text-sm text-muted-foreground">
             Örnek dene:
             {EXAMPLES.map((example) => (

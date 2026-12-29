@@ -53,7 +53,7 @@ export function MainLayout() {
             <div className="rounded-lg border border-border/70 bg-secondary/80 p-1.5">
               <CloudSun className="h-5 w-5 text-primary" />
             </div>
-            <span className="text-sm font-semibold">Weather App</span>
+            <span className="text-sm font-semibold">Rotahava</span>
           </div>
         </SidebarHeader>
         <Separator className={cn("my-3", !desktopSidebarOpen && "hidden")} />
@@ -89,14 +89,14 @@ export function MainLayout() {
               <SheetContent side="left" className="p-6 pt-10">
                 <div className="mb-4 flex items-center gap-2">
                   <CloudSun className="h-5 w-5 text-primary" />
-                  <span className="font-semibold">Weather App</span>
+                  <span className="font-semibold">Rotahava</span>
                 </div>
                 <Separator className="mb-4" />
                 <NavLinks onNavigate={() => setMobileNavOpen(false)} />
               </SheetContent>
             </Sheet>
             <NavLink to="/" className="hidden font-semibold sm:inline md:hidden">
-              Modern Weather App
+              Rotahava
             </NavLink>
           </div>
           <div className="flex items-center gap-2">
