@@ -1,4 +1,4 @@
-import type { AirQuality, ApiErrorBody, CitySuggestion, CurrentWeather, Forecast, PlaceDetail } from "@shared/weather";
+import type { AirQuality, ApiErrorBody, CitySuggestion, CurrentWeather, Forecast, PlaceDetail, StopWeather, TripRoute } from "@shared/weather";
 import { STATIC_CITIES } from "@/data/static-cities";
 
 export type { CitySuggestion };
@@ -28,6 +28,22 @@ export function fetchForecast(lat: number, lon: number, signal?: AbortSignal): P
 
 export function fetchAirQuality(lat: number, lon: number, signal?: AbortSignal): Promise<AirQuality> {
   return getJson<AirQuality>("/api/air-quality", { lat: String(lat), lon: String(lon) }, signal);
+}
+
+/** Noktalar "lat,lon" biçimindedir. */
+export function fetchRoute(from: string, to: string, signal?: AbortSignal): Promise<TripRoute> {
+  return getJson<TripRoute>("/api/route", { from, to }, signal);
+}
+
+export function fetchStopsWeather(
+  stops: Array<{ lat: number; lon: number }>,
+  signal?: AbortSignal
+): Promise<StopWeather[]> {
+  return getJson<StopWeather[]>(
+    "/api/route-weather",
+    { stops: stops.map(({ lat, lon }) => `${lat},${lon}`).join(";") },
+    signal
+  );
 }
 
 export function fetchPlace(lat: number, lon: number, signal?: AbortSignal): Promise<PlaceDetail> {

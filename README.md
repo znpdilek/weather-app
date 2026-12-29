@@ -18,6 +18,7 @@
 - **Hava kalitesi ve UV** - Avrupa indeksi, PM2.5/PM10 ve günün en yüksek UV değeri
 - **Konumumu kullan** - İzinle, ~1 km'ye yuvarlanmış koordinatla bulunduğun yerin havası
 - **Favoriler** - Giriş yapan kullanıcı şehirlerini hesabına kaydeder; Postgres satır düzeyi güvenlik (RLS) sayesinde herkes yalnızca kendi listesini görür
+- **Yol havası** - Rota üzerindeki her noktanın varış saatindeki havası; sis, buzlanma, kar, yağmur ve rüzgâra göre daha uygun çıkış saati önerisi
 - **°C / °F** - Seçim tarayıcıda hatırlanır
 - **Detaylı veri** - Sıcaklık, hissedilen, nem, rüzgar hızı
 - **Dinamik arka planlar** - Hava durumuna göre AI ile üretilmiş 6 farklı görsel (güneşli, bulutlu, yağmurlu, karlı, fırtınalı, sisli)
@@ -56,6 +57,8 @@
 | Hava verisi | [Open-Meteo](https://open-meteo.com) (CC BY 4.0); hava kalitesi [CAMS](https://atmosphere.copernicus.eu) |
 | Şehir arama | [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) / GeoNames |
 | Haritada yer adı | [Photon](https://photon.komoot.io), yanıt vermezse [Nominatim](https://nominatim.org) / OpenStreetMap |
+| Rota | [OSRM](https://project-osrm.org) / [FOSSGIS sunucusu](https://routing.openstreetmap.de/about.html), OpenStreetMap verisi |
+| Test | [Vitest](https://vitest.dev) (`npm test`) |
 | Görsel Üretimi | AI ile üretilmiş arka plan görselleri |
 | Deploy | [Vercel](https://vercel.com) |
 | Versiyon Kontrol | Git + GitHub |
@@ -66,7 +69,7 @@
 
 ```
 weather-app/
-  api/                       # Sunucu uç noktaları: /api/weather, /api/forecast, /api/air-quality, /api/place, /api/search
+  api/                       # Sunucu uç noktaları: /api/weather, /api/forecast, /api/air-quality, /api/route, /api/route-weather, /api/place, /api/search
   server/                    # Doğrulama, hata yönetimi, dış servis istemcileri
   shared/                    # Sunucu ve arayüzün ortak tipleri
   supabase/
@@ -104,6 +107,7 @@ weather-app/
       auth-context.tsx       # Auth state'i tüm uygulamada paylaşır
     pages/
       home.tsx               # Ana sayfa (hava arama + BackgroundShell)
+      trip.tsx               # Yol havası sayfası
       map-view.tsx           # Harita sayfası (lazy MapExplorer)
       login.tsx              # Giriş sayfası
       signup.tsx             # Kayıt sayfası

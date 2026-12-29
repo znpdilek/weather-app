@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, CloudSun, Map, Menu } from "lucide-react";
+import { ChevronLeft, ChevronRight, CloudSun, Map, Menu, Route } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useState } from "react";
 import { UnitToggle } from "@/components/unit-toggle";
@@ -23,6 +23,10 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
       <NavLink to="/" end onClick={onNavigate} className={({ isActive }) => cn(base, isActive && active)}>
         <CloudSun className="h-4 w-4" />
         Ana sayfa
+      </NavLink>
+      <NavLink to="/yol" onClick={onNavigate} className={({ isActive }) => cn(base, isActive && active)}>
+        <Route className="h-4 w-4" />
+        Yol havası
       </NavLink>
       <NavLink to="/map" onClick={onNavigate} className={({ isActive }) => cn(base, isActive && active)}>
         <Map className="h-4 w-4" />

@@ -1,4 +1,4 @@
-import type { CurrentWeather, Forecast, WeatherCondition } from "../shared/weather.js";
+import type { CurrentWeather, Forecast, StopWeather, WeatherCondition } from "../shared/weather.js";
 import { fetchUpstream } from "./http.js";
 
 interface OpenMeteoResponse {
@@ -46,6 +46,8 @@ const WMO_CODES: Record<number, [WeatherCondition, string]> = {
   99: ["thunder", "Kuvvetli dolulu fırtına"]
 };
 
+const FREEZING_CODES = new Set([56, 57, 66, 67]);
+
 function describeWeather(code: number): { condition: WeatherCondition; description: string } {
   const [condition, description] = WMO_CODES[code] ?? ["clouds", "Bilinmiyor"];
   return { condition, description };
@@ -72,6 +74,54 @@ export async function getCurrentWeather(lat: number, lon: number): Promise<Curre
     isDay: current.is_day === 1,
     observedAt: current.time.slice(11, 16)
   };
+}
+
+interface OpenMeteoStopResponse {
+  utc_offset_seconds: number;
+  hourly: {
+    /** Unix saniye */
+    time: number[];
+    temperature_2m: number[];
+    precipitation: number[];
+    snowfall: number[];
+    weather_code: number[];
+    wind_gusts_10m: Array<number | null>;
+    visibility: Array<number | null>;
+    is_day: Array<0 | 1>;
+  };
+}
+
+const STOP_HOURS = 96;
+
+/** Birden çok noktanın içinde bulunulan saatten başlayan saatlik havası, tek istekte. */
+export async function getStopsWeather(points: Array<{ lat: number; lon: number }>): Promise<StopWeather[]> {
+  const url = new URL("https://api.open-meteo.com/v1/forecast");
+  url.searchParams.set("latitude", points.map((point) => point.lat).join());
+  url.searchParams.set("longitude", points.map((point) => point.lon).join());
+  url.searchParams.set(
+    "hourly",
+    "temperature_2m,precipitation,snowfall,weather_code,wind_gusts_10m,visibility,is_day"
+  );
+  url.searchParams.set("forecast_hours", String(STOP_HOURS));
+  url.searchParams.set("timeformat", "unixtime");
+  url.searchParams.set("timezone", "auto");
+
+  const locations = await fetchUpstream<OpenMeteoStopResponse[]>(url, { timeoutMs: 8000 });
+
+  return locations.map(({ utc_offset_seconds, hourly }) => ({
+    utcOffset: utc_offset_seconds,
+    startsAt: hourly.time[0],
+    hours: hourly.time.map((_, i) => ({
+      temperature: hourly.temperature_2m[i],
+      precipitation: hourly.precipitation[i],
+      snowfall: hourly.snowfall[i],
+      gusts: hourly.wind_gusts_10m[i],
+      visibility: hourly.visibility[i],
+      freezingRain: FREEZING_CODES.has(hourly.weather_code[i]),
+      isDay: hourly.is_day[i] === 1,
+      ...describeWeather(hourly.weather_code[i])
+    }))
+  }));
 }
 
 interface OpenMeteoForecastResponse {

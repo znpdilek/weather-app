@@ -7,6 +7,11 @@ import { cn } from "@/lib/utils";
 interface SearchFormProps {
   onSelectCity: (city: CitySuggestion) => Promise<void> | void;
   loading: boolean;
+  label?: string;
+  placeholder?: string;
+  initialQuery?: string;
+  /** Metin elle değişince çağrılır; önceki seçim artık geçerli değildir. */
+  onEdit?: () => void;
 }
 
 function countryToFlag(country: string): string {
@@ -16,14 +21,21 @@ function countryToFlag(country: string): string {
     .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
 }
 
-export function SearchForm({ onSelectCity, loading }: SearchFormProps) {
-  const [query, setQuery] = useState("");
+export function SearchForm({
+  onSelectCity,
+  loading,
+  label = "Şehir arama",
+  placeholder = "Şehir ara (örnek: İstanbul, Adana, Paris...)",
+  initialQuery = "",
+  onEdit
+}: SearchFormProps) {
+  const [query, setQuery] = useState(initialQuery);
   const [suggestions, setSuggestions] = useState<CitySuggestion[]>([]);
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
-  const selectedNameRef = useRef<string | null>(null);
+  const selectedNameRef = useRef<string | null>(initialQuery || null);
 
   useEffect(() => {
     // Seçilen şehrin adı kutuya yazılınca öneri listesi yeniden açılmasın.
@@ -122,11 +134,14 @@ export function SearchForm({ onSelectCity, loading }: SearchFormProps) {
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            onEdit?.();
+          }}
           onFocus={() => suggestions.length > 0 && setOpen(true)}
           onKeyDown={handleKeyDown}
-          placeholder="Şehir ara (örnek: İstanbul, Adana, Paris...)"
-          aria-label="Şehir arama"
+          placeholder={placeholder}
+          aria-label={label}
           aria-autocomplete="list"
           aria-expanded={showDropdown}
           autoComplete="off"

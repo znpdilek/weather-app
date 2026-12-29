@@ -51,6 +51,48 @@ export interface AirQuality {
   pm10: number | null;
 }
 
+export interface RouteStop {
+  lat: number;
+  lon: number;
+  /** Başlangıçtan buraya, metre */
+  distance: number;
+  /** Başlangıçtan buraya, saniye (trafiksiz) */
+  duration: number;
+}
+
+export interface TripRoute {
+  distance: number;
+  duration: number;
+  /** Haritada çizilecek [lat, lon] noktaları */
+  line: Array<[number, number]>;
+  stops: RouteStop[];
+}
+
+/** Toplamlar ve en yüksek değerler, önceki bir saati kapsar. */
+export interface StopHour {
+  temperature: number;
+  /** mm */
+  precipitation: number;
+  /** cm */
+  snowfall: number;
+  /** km/sa */
+  gusts: number | null;
+  /** metre */
+  visibility: number | null;
+  freezingRain: boolean;
+  condition: WeatherCondition;
+  description: string;
+  isDay: boolean;
+}
+
+export interface StopWeather {
+  /** Yerin UTC farkı, saniye */
+  utcOffset: number;
+  /** İlk saatin Unix zamanı, saniye */
+  startsAt: number;
+  hours: StopHour[];
+}
+
 export interface PlaceDetail {
   name: string;
   state?: string;

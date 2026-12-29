@@ -22,6 +22,13 @@ export function parseCoords(request: Request): { lat: number; lon: number } {
   };
 }
 
+/** "41.01,28.95" biçimindeki noktayı doğrular. */
+export function parsePoint(raw: string | null): { lat: number; lon: number } {
+  const [lat, lon, ...rest] = raw?.split(",") ?? [];
+  if (rest.length > 0) throw new ApiError(400, "invalid_coordinates", "Geçerli bir lat,lon değeri gerekli.");
+  return { lat: parseCoord(lat ?? null, 90), lon: parseCoord(lon ?? null, 180) };
+}
+
 export function parseQuery(request: Request): string {
   const query = new URL(request.url, "http://localhost").searchParams.get("q")?.trim() ?? "";
   if (!query || query.length > 80) {
@@ -42,11 +49,13 @@ interface UpstreamOptions {
   timeoutMs?: number;
   retry?: boolean;
   headers?: Record<string, string>;
+  /** Hata sayılmayıp gövdesi okunacak ek durum kodları */
+  acceptStatus?: number[];
 }
 
 export async function fetchUpstream<T>(
   url: URL,
-  { timeoutMs = UPSTREAM_TIMEOUT_MS, retry = true, headers }: UpstreamOptions = {}
+  { timeoutMs = UPSTREAM_TIMEOUT_MS, retry = true, headers, acceptStatus = [] }: UpstreamOptions = {}
 ): Promise<T> {
   const load = () => fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
   try {
@@ -56,7 +65,7 @@ export async function fetchUpstream<T>(
       await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
       response = await load();
     }
-    if (!response.ok) throw new Error(`${url.hostname} ${response.status} döndürdü`);
+    if (!response.ok && !acceptStatus.includes(response.status)) throw new Error(`${url.hostname} ${response.status} döndürdü`);
     return (await response.json()) as T;
   } catch (error) {
     console.error("Dış servis hatası:", error);
