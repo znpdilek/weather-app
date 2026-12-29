@@ -10,9 +10,9 @@ import countries from "i18n-iso-countries";
 import enLocale from "i18n-iso-countries/langs/en.json";
 import {
   type CitySuggestion,
-  fetchWeatherByCoords,
-  headlineCityForMap,
-  reverseGeocodeDetail
+  fetchPlace,
+  fetchWeather,
+  headlineCityForMap
 } from "@/lib/api";
 import type { WeatherData } from "@/lib/weather";
 import { fetchLandmarkSummary } from "@/lib/landmark";
@@ -29,6 +29,8 @@ const WORLD_CENTER: [number, number] = [20, 0];
 const INITIAL_ZOOM = 2;
 const CITY_FLY_ZOOM = 11;
 
+const countryNamesTr = new Intl.DisplayNames(["tr"], { type: "region" });
+
 function MapClickProbe({
   onPick
 }: {
@@ -37,7 +39,7 @@ function MapClickProbe({
   useMapEvents({
     click(e) {
       const oe = e.originalEvent as MouseEvent;
-      const { lat, lng } = e.latlng;
+      const { lat, lng } = e.latlng.wrap();
       onPick(lat, lng, oe.clientX, oe.clientY);
     }
   });
@@ -140,6 +142,7 @@ export default function MapExplorer() {
   const [regionTitle, setRegionTitle] = useState("");
   const [regionSubtitle, setRegionSubtitle] = useState("");
   const [weather, setWeather] = useState<WeatherData | null>(null);
+  const [weatherError, setWeatherError] = useState<string | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [wiki, setWiki] = useState<Awaited<ReturnType<typeof fetchLandmarkSummary>>>(null);
   const [wikiLoading, setWikiLoading] = useState(false);
@@ -150,6 +153,9 @@ export default function MapExplorer() {
     id: number;
   } | null>(null);
   const programmaticMoveRef = useRef(false);
+  const detailRequestRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => detailRequestRef.current?.abort(), []);
 
   const closePopover = useCallback(() => {
     setPopoverOpen(false);
@@ -157,37 +163,59 @@ export default function MapExplorer() {
 
   const openPlaceDetail = useCallback(
     async (lat: number, lon: number, anchorX: number, anchorY: number) => {
+      // Yeni bir nokta seçilince eski isteğin geç gelen yanıtı ekrana yazılmasın.
+      detailRequestRef.current?.abort();
+      const controller = new AbortController();
+      detailRequestRef.current = controller;
+      const { signal } = controller;
+
       setAnchor({ x: anchorX, y: anchorY });
       setPopoverOpen(true);
       setRegionTitle("");
       setRegionSubtitle("");
       setWeather(null);
+      setWeatherError(null);
       setWiki(null);
       setWeatherLoading(true);
       setWikiLoading(true);
 
-      try {
-        const detail = await reverseGeocodeDetail(lat, lon);
-        const countryName = countries.getName(detail.country, "en") ?? detail.country;
-        const headline = headlineCityForMap(detail);
-        setRegionTitle(headline);
-        setRegionSubtitle(countryName);
+      // Yer adı bulunamasa bile (açık deniz, servis hatası) hava durumu gösterilir.
+      const place = await fetchPlace(lat, lon, signal).catch(() => null);
+      if (signal.aborted) return;
 
-        const [w, land] = await Promise.all([
-          fetchWeatherByCoords(lat, lon),
-          fetchLandmarkSummary(headline, { countryNameHint: countryName })
-        ]);
-        setWeather({ ...w, city: headline, country: detail.country });
-        setWiki(land);
-      } catch {
-        setRegionTitle("Konum algılanamadı");
-        setRegionSubtitle("Karada başka bir nokta deneyin.");
-        setWeather(null);
-        setWiki(null);
-      } finally {
-        setWeatherLoading(false);
-        setWikiLoading(false);
-      }
+      const country = place?.country ?? "";
+      const headline = place ? headlineCityForMap(place) : "Seçilen nokta";
+      setRegionTitle(headline);
+      setRegionSubtitle(
+        place ? countryNamesTr.of(country) ?? country : `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`
+      );
+
+      // Biri başarısız olsa da diğeri gösterilsin.
+      const loadWeather = fetchWeather(lat, lon, signal)
+        .then((data) => {
+          if (!signal.aborted) setWeather({ ...data, city: headline, country });
+        })
+        .catch((error: unknown) => {
+          if (!signal.aborted) setWeatherError(error instanceof Error ? error.message : "Hava verisi alınamadı.");
+        })
+        .finally(() => {
+          if (!signal.aborted) setWeatherLoading(false);
+        });
+
+      const loadWiki = (
+        place
+          ? fetchLandmarkSummary(headline, { countryNameHint: countries.getName(country, "en"), signal })
+          : Promise.resolve(null)
+      )
+        .then((summary) => {
+          if (!signal.aborted) setWiki(summary);
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (!signal.aborted) setWikiLoading(false);
+        });
+
+      await Promise.all([loadWeather, loadWiki]);
     },
     []
   );
@@ -248,14 +276,16 @@ export default function MapExplorer() {
                   {weather.temperature}{"\u00b0"}
                 </span>
                 <div className="text-right">
-                  <p className="text-sm font-medium capitalize">{weather.description}</p>
+                  <p className="text-sm font-medium">{weather.description}</p>
                   <div className="scale-75 origin-right mt-1">
                     <WeatherDetails data={weather} />
                   </div>
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-muted-foreground">Hava verisi alınıyor...</p>
+              <p className="text-xs text-muted-foreground">
+                {weatherLoading ? "Hava verisi alınıyor..." : weatherError}
+              </p>
             )}
           </div>
         </div>

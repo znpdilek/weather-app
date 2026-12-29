@@ -1,7 +1,6 @@
-import { normalizeWeatherData, type OpenWeatherResponse, type WeatherData } from "@/lib/weather";
+import type { ApiErrorBody, CurrentWeather, PlaceDetail } from "@shared/weather";
 import { STATIC_CITIES } from "@/data/static-cities";
 
-const WEATHER_URL = "https://api.openweathermap.org/data/2.5/weather";
 const PHOTON_URL = "https://photon.komoot.io/api";
 
 export interface CitySuggestion {
@@ -12,59 +11,27 @@ export interface CitySuggestion {
   lon: number;
 }
 
-function getApiKey(): string {
-  const apiKey = import.meta.env.VITE_OPENWEATHER_API_KEY;
-  if (!apiKey) {
-    throw new Error("API key bulunamadı. Lütfen .env dosyanı kontrol et.");
+async function getJson<T>(path: string, lat: number, lon: number, signal?: AbortSignal): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${path}?${new URLSearchParams({ lat: String(lat), lon: String(lon) })}`, { signal });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new Error("Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.");
   }
-  return apiKey;
-}
-
-/** OpenWeather geo 1.0 reverse — ülke, il/eyalet ve yerleşim adı (tıklanan noktaya yakın). */
-export interface ReverseGeocodeDetail {
-  lat: number;
-  lon: number;
-  /** Genelde ilçe / kasaba / mahalle düzeyi */
-  name: string;
-  state?: string;
-  /** ISO alpha-2 */
-  country: string;
-}
-
-export async function reverseGeocodeDetail(
-  lat: number,
-  lon: number,
-  signal?: AbortSignal
-): Promise<ReverseGeocodeDetail> {
-  const apiKey = getApiKey();
-  const url = new URL("https://api.openweathermap.org/geo/1.0/reverse");
-  url.searchParams.set("lat", String(lat));
-  url.searchParams.set("lon", String(lon));
-  url.searchParams.set("limit", "1");
-  url.searchParams.set("appid", apiKey);
-
-  const response = await fetch(url.toString(), { signal });
   if (!response.ok) {
-    throw new Error("Konumdan yer adı alınamadı.");
+    const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
+    throw new Error(body?.error.message ?? "Veri alınamadı. Lütfen tekrar dene.");
   }
-  const rows = (await response.json()) as Array<{
-    name?: string;
-    state?: string;
-    country?: string;
-    lat?: number;
-    lon?: number;
-  }>;
-  const row = rows[0];
-  if (!row?.name || !row.country) {
-    throw new Error("Yer adı bulunamadı.");
-  }
-  return {
-    lat: row.lat ?? lat,
-    lon: row.lon ?? lon,
-    name: row.name,
-    state: row.state,
-    country: row.country.toUpperCase()
-  };
+  return (await response.json()) as T;
+}
+
+export function fetchWeather(lat: number, lon: number, signal?: AbortSignal): Promise<CurrentWeather> {
+  return getJson<CurrentWeather>("/api/weather", lat, lon, signal);
+}
+
+export function fetchPlace(lat: number, lon: number, signal?: AbortSignal): Promise<PlaceDetail> {
+  return getJson<PlaceDetail>("/api/place", lat, lon, signal);
 }
 
 /** Eyalet / bolge sufikslerini sadelestirir */
@@ -83,69 +50,12 @@ export function sanitizeAdminSuffix(label: string): string {
 /**
  * UI basligi: TR'de il (Istanbul, Ankara), diger ulkelerde genelde yer adi (sehir kasabasi).
  */
-export function headlineCityForMap(detail: ReverseGeocodeDetail): string {
+export function headlineCityForMap(detail: PlaceDetail): string {
   const locality = sanitizeAdminSuffix(detail.name);
   const state = detail.state?.trim() ? sanitizeAdminSuffix(detail.state) : "";
   const country = detail.country.toUpperCase();
   if (country === "TR" && state) return state;
   return locality || state;
-}
-
-/** OpenWeather reverse geocoding: ulke kodu alpha-2 (or. TR, US) */
-export async function reverseGeocodeCountry(lat: number, lon: number): Promise<string> {
-  const apiKey = getApiKey();
-  const url = new URL("https://api.openweathermap.org/geo/1.0/reverse");
-  url.searchParams.set("lat", String(lat));
-  url.searchParams.set("lon", String(lon));
-  url.searchParams.set("limit", "1");
-  url.searchParams.set("appid", apiKey);
-
-  const response = await fetch(url.toString());
-  if (!response.ok) {
-    throw new Error("Konumdan ülke bilgisi alınamadı.");
-  }
-  const rows = (await response.json()) as Array<{ country?: string }>;
-  const code = rows[0]?.country;
-  if (!code) throw new Error("Ülke kodu bulunamadı.");
-  return code.toUpperCase();
-}
-
-export async function fetchWeatherByCity(city: string): Promise<WeatherData> {
-  const apiKey = getApiKey();
-  const url = new URL(WEATHER_URL);
-  url.searchParams.set("q", city);
-  url.searchParams.set("appid", apiKey);
-  url.searchParams.set("units", "metric");
-  url.searchParams.set("lang", "tr");
-
-  const response = await fetch(url.toString());
-  if (!response.ok) {
-    if (response.status === 404) {
-      throw new Error("Şehir bulunamadı. Lütfen şehir adını kontrol et.");
-    }
-    throw new Error("Hava durumu verisi alınamadı. Lütfen tekrar dene.");
-  }
-
-  const payload = (await response.json()) as OpenWeatherResponse;
-  return normalizeWeatherData(payload);
-}
-
-export async function fetchWeatherByCoords(lat: number, lon: number): Promise<WeatherData> {
-  const apiKey = getApiKey();
-  const url = new URL(WEATHER_URL);
-  url.searchParams.set("lat", String(lat));
-  url.searchParams.set("lon", String(lon));
-  url.searchParams.set("appid", apiKey);
-  url.searchParams.set("units", "metric");
-  url.searchParams.set("lang", "tr");
-
-  const response = await fetch(url.toString());
-  if (!response.ok) {
-    throw new Error("Hava durumu verisi alınamadı. Lütfen tekrar dene.");
-  }
-
-  const payload = (await response.json()) as OpenWeatherResponse;
-  return normalizeWeatherData(payload);
 }
 
 interface PhotonFeature {

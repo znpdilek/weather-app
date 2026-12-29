@@ -23,8 +23,13 @@ export function SearchForm({ onSelectCity, loading }: SearchFormProps) {
   const [searching, setSearching] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
+  const selectedNameRef = useRef<string | null>(null);
 
   useEffect(() => {
+    // Seçilen şehrin adı kutuya yazılınca öneri listesi yeniden açılmasın.
+    if (query === selectedNameRef.current) return;
+    selectedNameRef.current = null;
+
     const trimmed = query.trim();
     if (trimmed.length === 0) {
       setSuggestions([]);
@@ -81,6 +86,7 @@ export function SearchForm({ onSelectCity, loading }: SearchFormProps) {
   }, []);
 
   const handleSelect = async (city: CitySuggestion) => {
+    selectedNameRef.current = city.name;
     setQuery(city.name);
     setSuggestions([]);
     setOpen(false);

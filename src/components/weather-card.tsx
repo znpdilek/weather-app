@@ -16,9 +16,11 @@ export function WeatherCard({ data }: WeatherCardProps) {
             <CardTitle>
               {data.city}, {data.country}
             </CardTitle>
-            <CardDescription className="mt-1 capitalize">{data.description}</CardDescription>
+            <CardDescription className="mt-1">{data.description}</CardDescription>
           </div>
-          <Badge variant="secondary">{data.condition}</Badge>
+          <Badge variant="secondary" title="Şehrin yerel saati">
+            {data.observedAt}
+          </Badge>
         </div>
       </CardHeader>
 

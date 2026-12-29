@@ -1,17 +1,17 @@
 # Modern Weather App
 
-Şehir bazlı, anlık hava durumu gösteren modern bir web uygulaması. OpenWeather API'den canlı veri çeker, hava koşullarına göre AI ile üretilmiş arka plan görselleri kullanır.
+Şehir bazlı, anlık hava durumu gösteren modern bir web uygulaması. Canlı veriyi kendi sunucu fonksiyonları üzerinden Open-Meteo'dan alır, hava koşullarına göre AI ile üretilmiş arka plan görselleri kullanır.
 
-**Canlı demo:** [weather-app-iota-eight-56.vercel.app](https://weather-app-iota-eight-56.vercel.app) (görmek için ücretsiz hesap açmak gerekir)
+**Canlı demo:** [weather-app-iota-eight-56.vercel.app](https://weather-app-iota-eight-56.vercel.app) (hesap gerekmez)
 
-![Modern Weather App](public/screenshot.png)
+![Modern Weather App](public/og.jpg)
 
 ---
 
 ## Özellikler
 
 - **Kullanıcı authentication** - Email + şifre ile kayıt ve giriş (Supabase Auth)
-- **Korumalı sayfalar** - Giriş yapmamış kullanıcılar otomatik olarak login sayfasına yönlendirilir
+- **Misafir erişimi** - Hava durumu ve harita giriş yapmadan kullanılabilir
 - **Email doğrulama** - Kayıt sonrası gelen email linki ile hesap aktive edilir
 - **Şehir araması** - Dünyanın herhangi bir şehri için anlık hava durumu
 - **Detaylı veri** - Sıcaklık, hissedilen, nem, rüzgar hızı
@@ -26,7 +26,7 @@
 - Sol menüden **Harita görünümü** ile gidilir.
 - Varsayılan olarak **dünya** görünümü (**Leaflet**, **OSM** karoları); konum izni istenmez.
 - **Üst arama** ile şehir seçince harita `flyTo` ile odaklanır; aynı popover akışı açılır; hareket/zoom başlayınca çubuk gizlenir, durunca yeniden görünür.
-- Haritaya **tıklanan nokta**: **OpenWeather Geo 1.0 reverse** ile yer adı / il (state) / ülke; **anlık hava** tıklanan nokta için.
+- Haritaya **tıklanan nokta**: **Photon** (OpenStreetMap) ile yer adı / il / ülke; **anlık hava** tıklanan nokta için. Yerleşim yoksa (açık deniz) yalnızca hava durumu gösterilir.
 - **Popover**: **[Wikipedia REST](https://en.wikipedia.org/api/rest_v1/)** ile önce Türkçe wiki, yoksa İngilizce; üstte geri ok ve kapama (**X**) vardır. Masaüstü sol menüyü başlıktaki ok ile aç/kapa yapabilirsiniz.
 - İsteğe bağlı: `src/lib/admin-boundaries.ts` içinde geoBoundaries ADM1 GeoJSON yardımcıları saklı; mevcut `/map` katmanı tile + tıklama üzerinden çalışır.
 
@@ -46,7 +46,9 @@
 | Routing | [React Router 7](https://reactrouter.com) |
 | Authentication | [Supabase Auth](https://supabase.com/auth) |
 | İkonlar | [lucide-react](https://lucide.dev) |
-| API | [OpenWeather](https://openweathermap.org/api) |
+| Sunucu | [Vercel Functions](https://vercel.com/docs/functions) (TypeScript) |
+| Hava verisi | [Open-Meteo](https://open-meteo.com) (CC BY 4.0) |
+| Yer adları | [Photon](https://photon.komoot.io) / OpenStreetMap |
 | Görsel Üretimi | AI ile üretilmiş arka plan görselleri |
 | Deploy | [Vercel](https://vercel.com) |
 | Versiyon Kontrol | Git + GitHub |
@@ -57,15 +59,18 @@
 
 ```
 weather-app/
+  api/                       # Sunucu uç noktaları: /api/weather, /api/place
+  server/                    # Doğrulama, hata yönetimi, dış servis istemcileri
+  shared/                    # Sunucu ve arayüzün ortak tipleri
   public/
     backgrounds/             # AI ile üretilmiş hava durumu görselleri
-      clear.jpg
-      clouds.jpg
-      rain.jpg
-      snow.jpg
-      thunder.jpg
-      mist.jpg
-    screenshot.png
+      clear.webp
+      clouds.webp
+      rain.webp
+      snow.webp
+      thunder.webp
+      mist.webp
+    og.jpg                   # Sosyal medya önizlemesi
   src/
     components/
       ui/                    # shadcn/ui bileşenleri
@@ -80,7 +85,6 @@ weather-app/
       layout/
         main-layout.tsx      # Sidebar + Sheet (mobil) + Outlet
       map-explorer.tsx       # Leaflet + GeoJSON + Popover
-      protected-route.tsx    # Auth kontrolü + yönlendirme
       search-form.tsx        # Şehir arama
       status-state.tsx       # Loading / error / idle durumları
       user-menu.tsx          # Kullanıcı email + çıkış butonu
@@ -94,7 +98,7 @@ weather-app/
       login.tsx              # Giriş sayfası
       signup.tsx             # Kayıt sayfası
     lib/
-      api.ts                 # OpenWeather + arama + reverse geocoding
+      api.ts                 # /api istemcisi + şehir arama
       admin-boundaries.ts    # geoBoundaries ADM1 URL + cache
       landmark.ts            # Wikipedia özet API
       supabase.ts            # Supabase client yapılandırması
@@ -117,8 +121,7 @@ weather-app/
 
 - [Node.js](https://nodejs.org) 18+
 - [npm](https://www.npmjs.com) (Node ile birlikte gelir)
-- [OpenWeather API key](https://openweathermap.org/api) (ücretsiz)
-- [Supabase](https://supabase.com) projesi (ücretsiz, giriş/kayıt için)
+- [Supabase](https://supabase.com) projesi (isteğe bağlı, yalnızca giriş/kayıt için)
 
 ### Adımlar
 
@@ -130,9 +133,9 @@ cd weather-app
 # 2. Bağımlılıkları kur
 npm install
 
-# 3. Ortam değişkenlerini ayarla
+# 3. (İsteğe bağlı) Üyelik için ortam değişkenlerini ayarla
 cp .env.example .env
-# .env dosyasını aç ve VITE_OPENWEATHER_API_KEY, VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY değerlerini gir
+# .env dosyasını aç ve VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY değerlerini gir
 
 # 4. Geliştirme sunucusunu başlat
 npm run dev
@@ -157,18 +160,19 @@ Tarayıcıda `http://localhost:5173` adresini aç.
 API çağrıları, tip tanımları ve veri normalizasyonu UI'dan ayrı bir katmana taşındı. `src/components/` sadece görsel sunumdan sorumlu.
 
 ```
-src/lib/api.ts              -> OpenWeather'a HTTP istekleri
-src/lib/weather.ts          -> Tip tanımları + normalizeWeatherData
+api/ + server/              -> Dış servisler, doğrulama, önbellek
+src/lib/api.ts              -> /api istekleri
+shared/weather.ts           -> Ortak tip tanımları
 src/components/*            -> Sadece UI
 ```
 
 ### 2. Veri normalizasyonu
 
-`OpenWeatherResponse` (API'den gelen ham JSON) -> `WeatherData` (UI için temizlenmiş şekil) dönüşümü tek bir yerde (`normalizeWeatherData`) yapılıyor. UI bileşenleri API'nin değişiminden etkilenmez.
+Dış servislerin yanıtı sunucuda (`server/open-meteo.ts`, `server/photon.ts`) `shared/weather.ts` içindeki sade tiplere dönüştürülür. Sağlayıcı değişse bile arayüz etkilenmez. Yanıtlar CDN'de önbelleğe alınır (hava 10 dakika, yer adı 1 gün); koordinatlar ~1 km'ye yuvarlandığı için yakın istekler aynı kaydı kullanır.
 
 ### 3. Hava durumu -> görsel eşlemesi
 
-`getWeatherImage(condition)` fonksiyonu OpenWeather'in `weather.main` alanını uygun arka plan görseline eşler. Yeni bir hava durumu eklemek için sadece bu fonksiyon ve `public/backgrounds/` güncellenir.
+`getWeatherImage(condition)` fonksiyonu `condition` alanını uygun arka plan görseline eşler. Yeni bir hava durumu eklemek için sadece bu fonksiyon ve `public/backgrounds/` güncellenir.
 
 ### 4. Tema sistemi
 
@@ -198,7 +202,6 @@ Vercel dashboard -> Project Settings -> Environment Variables:
 
 | Anahtar | Değer | Ortamlar |
 |---|---|---|
-| `VITE_OPENWEATHER_API_KEY` | OpenWeather API key | Production, Preview |
 | `VITE_SUPABASE_URL` | Supabase proje URL'i | Production, Preview |
 | `VITE_SUPABASE_ANON_KEY` | Supabase anon (publishable) key | Production, Preview |
 

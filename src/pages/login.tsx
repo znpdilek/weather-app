@@ -35,7 +35,7 @@ export function LoginPage() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950">
       <img
-        src="/backgrounds/clouds.jpg"
+        src="/backgrounds/clouds.webp"
         alt=""
         aria-hidden
         className="absolute inset-0 h-full w-full object-cover"
@@ -49,7 +49,7 @@ export function LoginPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Modern Weather App</h1>
-            <p className="text-sm text-muted-foreground">Giriş yap, hava durumunu gör</p>
+            <p className="text-sm text-muted-foreground">Hesabına giriş yap</p>
           </div>
         </div>
 
@@ -107,6 +107,11 @@ export function LoginPage() {
               Hesabın yok mu?{" "}
               <Link to="/signup" className="font-medium text-primary hover:underline">
                 Kayıt ol
+              </Link>
+            </p>
+            <p className="mt-2 text-center text-sm">
+              <Link to="/" className="text-muted-foreground hover:text-foreground hover:underline">
+                Giriş yapmadan devam et
               </Link>
             </p>
           </CardContent>

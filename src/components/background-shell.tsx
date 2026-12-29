@@ -1,8 +1,9 @@
 import type { PropsWithChildren } from "react";
+import type { WeatherCondition } from "@shared/weather";
 import { getWeatherImage } from "@/lib/weather";
 
 interface BackgroundShellProps extends PropsWithChildren {
-  condition?: string;
+  condition?: WeatherCondition;
 }
 
 export function BackgroundShell({ condition, children }: BackgroundShellProps) {

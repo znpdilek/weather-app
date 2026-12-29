@@ -46,7 +46,7 @@ export function SignupPage() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950">
       <img
-        src="/backgrounds/clear.jpg"
+        src="/backgrounds/clear.webp"
         alt=""
         aria-hidden
         className="absolute inset-0 h-full w-full object-cover"
