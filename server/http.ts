@@ -38,17 +38,23 @@ function parseCoord(raw: string | null, limit: number): number {
   return Math.round(value * 100) / 100;
 }
 
-function fetchWithTimeout(url: URL): Promise<Response> {
-  return fetch(url, { signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) });
+interface UpstreamOptions {
+  timeoutMs?: number;
+  retry?: boolean;
+  headers?: Record<string, string>;
 }
 
-export async function fetchUpstream<T>(url: URL): Promise<T> {
+export async function fetchUpstream<T>(
+  url: URL,
+  { timeoutMs = UPSTREAM_TIMEOUT_MS, retry = true, headers }: UpstreamOptions = {}
+): Promise<T> {
+  const load = () => fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
   try {
-    let response = await fetchWithTimeout(url);
+    let response = await load();
     // Ücretsiz servisler yoğunlukta kısa süreli 429/503 verebiliyor.
-    if (response.status === 429 || response.status >= 500) {
+    if (retry && (response.status === 429 || response.status >= 500)) {
       await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
-      response = await fetchWithTimeout(url);
+      response = await load();
     }
     if (!response.ok) throw new Error(`${url.hostname} ${response.status} döndürdü`);
     return (await response.json()) as T;

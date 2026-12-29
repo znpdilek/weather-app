@@ -1,5 +1,5 @@
 import { parseCoords, respond } from "../server/http.js";
-import { reverseGeocode } from "../server/photon.js";
+import { reverseGeocode } from "../server/place.js";
 
 /** GET /api/place?lat=41.01&lon=28.95 */
 export function GET(request: Request): Promise<Response> {
