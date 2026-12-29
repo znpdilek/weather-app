@@ -17,6 +17,7 @@
 - **Tahmin** - 24 saatlik sıcaklık ve yağış ihtimali grafiği, 7 günlük tahmin
 - **Hava kalitesi ve UV** - Avrupa indeksi, PM2.5/PM10 ve günün en yüksek UV değeri
 - **Konumumu kullan** - İzinle, ~1 km'ye yuvarlanmış koordinatla bulunduğun yerin havası
+- **Favoriler** - Giriş yapan kullanıcı şehirlerini hesabına kaydeder; Postgres satır düzeyi güvenlik (RLS) sayesinde herkes yalnızca kendi listesini görür
 - **°C / °F** - Seçim tarayıcıda hatırlanır
 - **Detaylı veri** - Sıcaklık, hissedilen, nem, rüzgar hızı
 - **Dinamik arka planlar** - Hava durumuna göre AI ile üretilmiş 6 farklı görsel (güneşli, bulutlu, yağmurlu, karlı, fırtınalı, sisli)
@@ -49,6 +50,7 @@
 | Harita | [Leaflet](https://leafletjs.com), [react-leaflet](https://react-leaflet.js.org) |
 | Routing | [React Router 7](https://reactrouter.com) |
 | Authentication | [Supabase Auth](https://supabase.com/auth) |
+| Veritabanı | [Supabase Postgres](https://supabase.com/database) + Row Level Security |
 | İkonlar | [lucide-react](https://lucide.dev) |
 | Sunucu | [Vercel Functions](https://vercel.com/docs/functions) (TypeScript) |
 | Hava verisi | [Open-Meteo](https://open-meteo.com) (CC BY 4.0); hava kalitesi [CAMS](https://atmosphere.copernicus.eu) |
@@ -67,6 +69,9 @@ weather-app/
   api/                       # Sunucu uç noktaları: /api/weather, /api/forecast, /api/air-quality, /api/place, /api/search
   server/                    # Doğrulama, hata yönetimi, dış servis istemcileri
   shared/                    # Sunucu ve arayüzün ortak tipleri
+  supabase/
+    migrations/              # Veritabanı şeması ve güvenlik kuralları
+    tests/                   # Güvenlik kurallarının SQL testi
   public/
     backgrounds/             # AI ile üretilmiş hava durumu görselleri
       clear.webp
@@ -126,7 +131,7 @@ weather-app/
 
 - [Node.js](https://nodejs.org) 18+
 - [npm](https://www.npmjs.com) (Node ile birlikte gelir)
-- [Supabase](https://supabase.com) projesi (isteğe bağlı, yalnızca giriş/kayıt için)
+- [Supabase](https://supabase.com) projesi (isteğe bağlı, yalnızca üyelik ve favoriler için)
 
 ### Adımlar
 
@@ -141,6 +146,7 @@ npm install
 # 3. (İsteğe bağlı) Üyelik için ortam değişkenlerini ayarla
 cp .env.example .env
 # .env dosyasını aç ve VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY değerlerini gir
+# Favoriler için supabase/migrations içindeki SQL'i Supabase SQL Editor'de çalıştır
 
 # 4. Geliştirme sunucusunu başlat
 npm run dev

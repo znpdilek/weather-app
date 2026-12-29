@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { WeatherDetails } from "@/components/weather-details";
@@ -6,9 +7,11 @@ import type { WeatherData } from "@/lib/weather";
 
 interface WeatherCardProps {
   data: WeatherData;
+  /** Başlığın sağında gösterilen düğme */
+  action?: ReactNode;
 }
 
-export function WeatherCard({ data }: WeatherCardProps) {
+export function WeatherCard({ data, action }: WeatherCardProps) {
   const { format } = useUnit();
   return (
     <Card className="w-full max-w-xl">
@@ -20,9 +23,12 @@ export function WeatherCard({ data }: WeatherCardProps) {
             </CardTitle>
             <CardDescription className="mt-1">{data.description}</CardDescription>
           </div>
-          <Badge variant="secondary" title="Şehrin yerel saati">
-            {data.observedAt}
-          </Badge>
+          <div className="flex shrink-0 items-center gap-1">
+            <Badge variant="secondary" title="Şehrin yerel saati">
+              {data.observedAt}
+            </Badge>
+            {action}
+          </div>
         </div>
       </CardHeader>
 

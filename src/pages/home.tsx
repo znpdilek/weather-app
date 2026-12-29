@@ -7,6 +7,10 @@ import { BackgroundShell } from "@/components/background-shell";
 import { HourlyForecastCard } from "@/components/hourly-forecast-card";
 import { DailyForecastCard } from "@/components/daily-forecast-card";
 import { AirCard } from "@/components/air-card";
+import { FavoriteButton } from "@/components/favorite-button";
+import { FavoritesBar } from "@/components/favorites-bar";
+import { useFavorites } from "@/hooks/use-favorites";
+import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { findCurrentCity } from "@/lib/location";
 import { fetchAirQuality, fetchForecast, fetchWeather, type CitySuggestion } from "@/lib/api";
@@ -16,6 +20,8 @@ import type { AirQuality, Forecast } from "@shared/weather";
 const DEFAULT_CITY: CitySuggestion = { name: "İstanbul", country: "TR", lat: 41.01, lon: 28.95 };
 
 export function HomePage() {
+  const [city, setCity] = useState<CitySuggestion>(DEFAULT_CITY);
+  const favorites = useFavorites();
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [forecast, setForecast] = useState<Forecast | "error" | null>(null);
   /** undefined: yükleniyor, null: alınamadı */
@@ -32,6 +38,7 @@ export function HomePage() {
     const controller = new AbortController();
     requestRef.current = controller;
 
+    setCity(city);
     setLoading(true);
     setError(null);
     setForecast(null);
@@ -122,12 +129,40 @@ export function HomePage() {
         </p>
       )}
 
+      {favorites.favorites.length > 0 && (
+        <FavoritesBar
+          favorites={favorites.favorites}
+          current={city}
+          onSelect={(favorite) => {
+            setSearchKey((key) => key + 1);
+            void loadCity(favorite);
+          }}
+        />
+      )}
+      {favorites.error && (
+        <p role="alert" className="mt-2 w-full max-w-xl text-sm text-rose-300">
+          {favorites.error}
+        </p>
+      )}
+
       <main className="mt-6 flex w-full flex-col items-center gap-4">
         {loading && <StatusState type="loading" />}
         {!loading && error && <StatusState type="error" message={error} />}
         {!loading && weather && (
           <>
-            <WeatherCard data={weather} />
+            <WeatherCard
+              data={weather}
+              action={
+                supabase && (
+                  <FavoriteButton
+                    signedIn={favorites.signedIn}
+                    active={favorites.isFavorite(city)}
+                    disabled={!favorites.ready || favorites.saving}
+                    onToggle={() => void favorites.toggle(city)}
+                  />
+                )
+              }
+            />
             {forecast === null && <p className="text-sm text-muted-foreground">Tahmin yükleniyor...</p>}
             {forecast === "error" && (
               <p className="text-sm text-muted-foreground">Tahmin şu anda alınamadı. Lütfen daha sonra tekrar dene.</p>
