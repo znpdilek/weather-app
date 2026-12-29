@@ -21,7 +21,7 @@ export function UserMenu() {
 
   return (
     <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-card/70 px-3 py-2 backdrop-blur">
-      <div className="flex flex-col text-right text-xs">
+      <div className="hidden flex-col text-right text-xs sm:flex">
         <span className="text-muted-foreground">Giriş yapıldı</span>
         <span className="max-w-[200px] truncate text-foreground" title={user.email ?? ""}>
           {user.email ?? "Bilinmeyen"}

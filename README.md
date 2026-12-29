@@ -14,6 +14,10 @@
 - **Misafir erişimi** - Hava durumu ve harita giriş yapmadan kullanılabilir
 - **Email doğrulama** - Kayıt sonrası gelen email linki ile hesap aktive edilir
 - **Şehir araması** - Dünyanın herhangi bir şehri için anlık hava durumu
+- **Tahmin** - 24 saatlik sıcaklık ve yağış ihtimali grafiği, 7 günlük tahmin
+- **Hava kalitesi ve UV** - Avrupa indeksi, PM2.5/PM10 ve günün en yüksek UV değeri
+- **Konumumu kullan** - İzinle, ~1 km'ye yuvarlanmış koordinatla bulunduğun yerin havası
+- **°C / °F** - Seçim tarayıcıda hatırlanır
 - **Detaylı veri** - Sıcaklık, hissedilen, nem, rüzgar hızı
 - **Dinamik arka planlar** - Hava durumuna göre AI ile üretilmiş 6 farklı görsel (güneşli, bulutlu, yağmurlu, karlı, fırtınalı, sisli)
 - **Responsive** - Mobil, tablet ve masaüstünde sorunsuz çalışır
@@ -47,7 +51,7 @@
 | Authentication | [Supabase Auth](https://supabase.com/auth) |
 | İkonlar | [lucide-react](https://lucide.dev) |
 | Sunucu | [Vercel Functions](https://vercel.com/docs/functions) (TypeScript) |
-| Hava verisi | [Open-Meteo](https://open-meteo.com) (CC BY 4.0) |
+| Hava verisi | [Open-Meteo](https://open-meteo.com) (CC BY 4.0); hava kalitesi [CAMS](https://atmosphere.copernicus.eu) |
 | Şehir arama | [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) / GeoNames |
 | Haritada yer adı | [Photon](https://photon.komoot.io), yanıt vermezse [Nominatim](https://nominatim.org) / OpenStreetMap |
 | Görsel Üretimi | AI ile üretilmiş arka plan görselleri |
@@ -60,7 +64,7 @@
 
 ```
 weather-app/
-  api/                       # Sunucu uç noktaları: /api/weather, /api/place, /api/search
+  api/                       # Sunucu uç noktaları: /api/weather, /api/forecast, /api/air-quality, /api/place, /api/search
   server/                    # Doğrulama, hata yönetimi, dış servis istemcileri
   shared/                    # Sunucu ve arayüzün ortak tipleri
   public/
@@ -169,7 +173,7 @@ src/components/*            -> Sadece UI
 
 ### 2. Veri normalizasyonu
 
-Dış servislerin yanıtı sunucuda (`server/open-meteo.ts`, `server/geocoding.ts`, `server/photon.ts`, `server/nominatim.ts`) `shared/weather.ts` içindeki sade tiplere dönüştürülür. Sağlayıcı değişse bile arayüz etkilenmez. Yanıtlar CDN'de önbelleğe alınır (hava 10 dakika, yer adı ve arama 1 gün); koordinatlar ~1 km'ye yuvarlandığı için yakın istekler aynı kaydı kullanır.
+Dış servislerin yanıtı sunucuda (`server/open-meteo.ts`, `server/geocoding.ts`, `server/photon.ts`, `server/nominatim.ts`) `shared/weather.ts` içindeki sade tiplere dönüştürülür. Sağlayıcı değişse bile arayüz etkilenmez. Yanıtlar CDN'de önbelleğe alınır (hava 10 dakika, tahmin 15 dakika, hava kalitesi 30 dakika, yer adı ve arama 1 gün); koordinatlar ~1 km'ye yuvarlandığı için yakın istekler aynı kaydı kullanır.
 
 ### 3. Hava durumu -> görsel eşlemesi
 

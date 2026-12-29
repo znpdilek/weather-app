@@ -21,6 +21,7 @@ import { Separator } from "@/components/ui/separator";
 import { WeatherDetails } from "@/components/weather-details";
 import { SearchForm } from "@/components/search-form";
 import { Button } from "@/components/ui/button";
+import { useUnit } from "@/contexts/unit-context";
 
 countries.registerLocale(enLocale as countries.LocaleData);
 
@@ -141,6 +142,7 @@ export default function MapExplorer() {
   const [anchor, setAnchor] = useState({ x: 0, y: 0 });
   const [regionTitle, setRegionTitle] = useState("");
   const [regionSubtitle, setRegionSubtitle] = useState("");
+  const { format } = useUnit();
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [weatherError, setWeatherError] = useState<string | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
@@ -273,7 +275,7 @@ export default function MapExplorer() {
             {!weatherLoading && weather ? (
               <div className="flex items-center justify-between border-t border-border/50 pt-3 mt-1">
                 <span className="text-3xl font-bold tracking-tighter">
-                  {weather.temperature}{"\u00b0"}
+                  {format(weather.temperature)}
                 </span>
                 <div className="text-right">
                   <p className="text-sm font-medium">{weather.description}</p>

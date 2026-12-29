@@ -1,4 +1,4 @@
-import type { ApiErrorBody, CitySuggestion, CurrentWeather, PlaceDetail } from "@shared/weather";
+import type { AirQuality, ApiErrorBody, CitySuggestion, CurrentWeather, Forecast, PlaceDetail } from "@shared/weather";
 import { STATIC_CITIES } from "@/data/static-cities";
 
 export type { CitySuggestion };
@@ -20,6 +20,14 @@ async function getJson<T>(path: string, params: Record<string, string>, signal?:
 
 export function fetchWeather(lat: number, lon: number, signal?: AbortSignal): Promise<CurrentWeather> {
   return getJson<CurrentWeather>("/api/weather", { lat: String(lat), lon: String(lon) }, signal);
+}
+
+export function fetchForecast(lat: number, lon: number, signal?: AbortSignal): Promise<Forecast> {
+  return getJson<Forecast>("/api/forecast", { lat: String(lat), lon: String(lon) }, signal);
+}
+
+export function fetchAirQuality(lat: number, lon: number, signal?: AbortSignal): Promise<AirQuality> {
+  return getJson<AirQuality>("/api/air-quality", { lat: String(lat), lon: String(lon) }, signal);
 }
 
 export function fetchPlace(lat: number, lon: number, signal?: AbortSignal): Promise<PlaceDetail> {

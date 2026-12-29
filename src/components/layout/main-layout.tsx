@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, CloudSun, Map, Menu } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useState } from "react";
+import { UnitToggle } from "@/components/unit-toggle";
 import { UserMenu } from "@/components/user-menu";
 import { Button } from "@/components/ui/button";
 import {
@@ -94,7 +95,10 @@ export function MainLayout() {
               Modern Weather App
             </NavLink>
           </div>
-          <UserMenu />
+          <div className="flex items-center gap-2">
+            <UnitToggle />
+            <UserMenu />
+          </div>
         </header>
 
         <main className="flex min-h-0 flex-1 flex-col overflow-auto">

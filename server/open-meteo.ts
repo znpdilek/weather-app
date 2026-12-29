@@ -1,4 +1,4 @@
-import type { CurrentWeather, WeatherCondition } from "../shared/weather.js";
+import type { CurrentWeather, Forecast, WeatherCondition } from "../shared/weather.js";
 import { fetchUpstream } from "./http.js";
 
 interface OpenMeteoResponse {
@@ -46,6 +46,11 @@ const WMO_CODES: Record<number, [WeatherCondition, string]> = {
   99: ["thunder", "Kuvvetli dolulu fırtına"]
 };
 
+function describeWeather(code: number): { condition: WeatherCondition; description: string } {
+  const [condition, description] = WMO_CODES[code] ?? ["clouds", "Bilinmiyor"];
+  return { condition, description };
+}
+
 export async function getCurrentWeather(lat: number, lon: number): Promise<CurrentWeather> {
   const url = new URL("https://api.open-meteo.com/v1/forecast");
   url.searchParams.set("latitude", String(lat));
@@ -57,16 +62,67 @@ export async function getCurrentWeather(lat: number, lon: number): Promise<Curre
   url.searchParams.set("timezone", "auto");
 
   const { current } = await fetchUpstream<OpenMeteoResponse>(url);
-  const [condition, description] = WMO_CODES[current.weather_code] ?? ["clouds", "Bilinmiyor"];
 
   return {
-    temperature: Math.round(current.temperature_2m),
-    feelsLike: Math.round(current.apparent_temperature),
+    temperature: current.temperature_2m,
+    feelsLike: current.apparent_temperature,
     humidity: current.relative_humidity_2m,
     windSpeed: Math.round(current.wind_speed_10m),
-    condition,
-    description,
+    ...describeWeather(current.weather_code),
     isDay: current.is_day === 1,
     observedAt: current.time.slice(11, 16)
+  };
+}
+
+interface OpenMeteoForecastResponse {
+  hourly: {
+    time: string[];
+    temperature_2m: number[];
+    precipitation_probability: Array<number | null>;
+    weather_code: number[];
+    is_day: Array<0 | 1>;
+  };
+  daily: {
+    time: string[];
+    weather_code: number[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+    precipitation_probability_max: Array<number | null>;
+    uv_index_max: Array<number | null>;
+  };
+}
+
+/** İçinde bulunulan saatten başlayarak 24 saat ve bugünden başlayarak 7 gün. */
+export async function getForecast(lat: number, lon: number): Promise<Forecast> {
+  const url = new URL("https://api.open-meteo.com/v1/forecast");
+  url.searchParams.set("latitude", String(lat));
+  url.searchParams.set("longitude", String(lon));
+  url.searchParams.set("hourly", "temperature_2m,precipitation_probability,weather_code,is_day");
+  url.searchParams.set("forecast_hours", "24");
+  url.searchParams.set(
+    "daily",
+    "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max"
+  );
+  url.searchParams.set("forecast_days", "7");
+  url.searchParams.set("timezone", "auto");
+
+  const { hourly, daily } = await fetchUpstream<OpenMeteoForecastResponse>(url);
+
+  return {
+    hourly: hourly.time.map((time, i) => ({
+      time,
+      temperature: hourly.temperature_2m[i],
+      precipitationChance: hourly.precipitation_probability[i],
+      isDay: hourly.is_day[i] === 1,
+      ...describeWeather(hourly.weather_code[i])
+    })),
+    daily: daily.time.map((date, i) => ({
+      date,
+      min: daily.temperature_2m_min[i],
+      max: daily.temperature_2m_max[i],
+      precipitationChance: daily.precipitation_probability_max[i],
+      uvMax: daily.uv_index_max[i],
+      ...describeWeather(daily.weather_code[i])
+    }))
   };
 }

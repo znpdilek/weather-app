@@ -14,6 +14,13 @@ interface GeocodingResponse {
   }>;
 }
 
+/** Kaynakta şehir değil ülke olarak kayıtlı şehir devletleri. */
+const CITY_STATES = new Set(["SG", "MC", "VA", "HK", "MO", "GI"]);
+
+function isCity(featureCode = "", countryCode = ""): boolean {
+  return featureCode.startsWith("PPL") || (featureCode.startsWith("PCL") && CITY_STATES.has(countryCode));
+}
+
 export async function searchCities(query: string): Promise<CitySuggestion[]> {
   const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
   url.searchParams.set("name", query);
@@ -22,7 +29,7 @@ export async function searchCities(query: string): Promise<CitySuggestion[]> {
 
   const { results = [] } = await fetchUpstream<GeocodingResponse>(url);
   return results.flatMap((place) =>
-    place.feature_code?.startsWith("PPL") && place.country_code
+    place.country_code && isCity(place.feature_code, place.country_code)
       ? [
           {
             name: place.name,

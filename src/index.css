@@ -18,6 +18,9 @@
     --input: 216 28% 24%;
     --ring: 198 93% 60%;
     --radius: 0.85rem;
+    /* Grafik renkleri: kart zemininde kontrast ve renk körlüğü için doğrulandı. */
+    --chart-temperature: #d95926;
+    --chart-precipitation: #3987e5;
   }
 
   * {
