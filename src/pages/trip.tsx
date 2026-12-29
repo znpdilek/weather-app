@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Route as RouteIcon } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { BackgroundShell } from "@/components/background-shell";
@@ -30,6 +30,18 @@ function parsePoint(raw: string | null): TripPoint | null {
 
 const formatPoint = ({ lat, lon, name }: TripPoint) => `${lat.toFixed(2)},${lon.toFixed(2)},${name}`;
 
+const currentTime = () => Math.floor(Date.now() / 1000);
+
+/** Unix saniye; sayfa uzun süre açık kalırsa geçmiş saatler listeden düşsün diye dakikada bir yenilenir. */
+function useNow(): number {
+  const [now, setNow] = useState(currentTime);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(currentTime()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
+}
+
 export function TripPage() {
   const [params, setParams] = useSearchParams();
   const fromParam = params.get("nereden");
@@ -40,7 +52,7 @@ export function TripPage() {
 
   // Rota gelene kadar kullanıcının, sonra çıkış yerinin saat dilimi geçerlidir.
   const offset = data?.weather[0].utcOffset ?? -new Date().getTimezoneOffset() * 60;
-  const now = Math.floor(Date.now() / 1000);
+  const now = useNow();
   const nextHour = Math.ceil(now / 3600) * 3600;
   const firstDeparture = `${unixToLocal(nextHour, offset).slice(0, 13)}:00`;
   const days = Array.from({ length: DAYS }, (_, i) => unixToLocal(nextHour + i * 86400, offset).slice(0, 10));

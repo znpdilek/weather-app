@@ -2,6 +2,8 @@
 
 Şehir bazlı, anlık hava durumu gösteren modern bir web uygulaması. Canlı veriyi kendi sunucu fonksiyonları üzerinden Open-Meteo'dan alır, hava koşullarına göre AI ile üretilmiş arka plan görselleri kullanır.
 
+[![CI](https://github.com/znpdilek/weather-app/actions/workflows/ci.yml/badge.svg)](https://github.com/znpdilek/weather-app/actions/workflows/ci.yml)
+
 **Canlı demo:** [weather-app-iota-eight-56.vercel.app](https://weather-app-iota-eight-56.vercel.app) (hesap gerekmez)
 
 ![Modern Weather App](public/og.jpg)
@@ -33,7 +35,7 @@
 - Varsayılan olarak **dünya** görünümü (**Leaflet**, **OSM** karoları); konum izni istenmez.
 - **Üst arama** ile şehir seçince harita `flyTo` ile odaklanır; aynı popover akışı açılır; hareket/zoom başlayınca çubuk gizlenir, durunca yeniden görünür.
 - Haritaya **tıklanan nokta**: **Photon** (OpenStreetMap) ile yer adı / il / ülke; **anlık hava** tıklanan nokta için. Yerleşim yoksa (açık deniz) yalnızca hava durumu gösterilir.
-- **Popover**: **[Wikipedia REST](https://en.wikipedia.org/api/rest_v1/)** ile önce Türkçe wiki, yoksa İngilizce; üstte geri ok ve kapama (**X**) vardır. Masaüstü sol menüyü başlıktaki ok ile aç/kapa yapabilirsiniz.
+- **Popover**: **[Wikipedia REST](https://en.wikipedia.org/api/rest_v1/)** ile önce Türkçe wiki, yoksa İngilizce; dışına tıklayınca ya da Esc ile kapanır. Masaüstü sol menüyü başlıktaki ok ile aç/kapa yapabilirsiniz.
 - İsteğe bağlı: `src/lib/admin-boundaries.ts` içinde geoBoundaries ADM1 GeoJSON yardımcıları saklı; mevcut `/map` katmanı tile + tıklama üzerinden çalışır.
 
 **Kaynak notu:** Wikimedia kullanım koşullarına uyun; akademik/demo amaçlı uygun atıf yapın.
@@ -45,7 +47,7 @@
 | Katman | Teknoloji |
 |---|---|
 | Frontend | [React 18](https://react.dev) + [TypeScript](https://www.typescriptlang.org) |
-| Build Tool | [Vite 5](https://vitejs.dev) |
+| Build Tool | [Vite 8](https://vitejs.dev) |
 | Stil | [Tailwind CSS 3](https://tailwindcss.com) |
 | UI Bileşenleri | [shadcn/ui](https://ui.shadcn.com) — Button, Input, Card, Badge, Sidebar, Sheet, Separator, Popover |
 | Harita | [Leaflet](https://leafletjs.com), [react-leaflet](https://react-leaflet.js.org) |
@@ -61,7 +63,8 @@
 | Test | [Vitest](https://vitest.dev) (`npm test`) |
 | Görsel Üretimi | AI ile üretilmiş arka plan görselleri |
 | Deploy | [Vercel](https://vercel.com) |
-| Versiyon Kontrol | Git + GitHub |
+| Kod denetimi | [ESLint](https://eslint.org) + [typescript-eslint](https://typescript-eslint.io) |
+| Versiyon Kontrol | Git + GitHub; her gönderimde lint, test ve build çalıştıran GitHub Actions |
 
 ---
 
@@ -133,7 +136,7 @@ weather-app/
 
 ### Gereksinimler
 
-- [Node.js](https://nodejs.org) 18+
+- [Node.js](https://nodejs.org) 24
 - [npm](https://www.npmjs.com) (Node ile birlikte gelir)
 - [Supabase](https://supabase.com) projesi (isteğe bağlı, yalnızca üyelik ve favoriler için)
 
@@ -165,6 +168,8 @@ Tarayıcıda `http://localhost:5173` adresini aç.
 | `npm run dev` | Geliştirme sunucusunu başlatır (HMR ile) |
 | `npm run build` | Production için optimize edilmiş build oluşturur |
 | `npm run preview` | Production build'i lokalde önizler |
+| `npm run lint` | ESLint ile kodu denetler |
+| `npm test` | Vitest testlerini çalıştırır |
 
 ---
 

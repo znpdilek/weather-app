@@ -9,7 +9,7 @@ async function getJson<T>(path: string, params: Record<string, string>, signal?:
     response = await fetch(`${path}?${new URLSearchParams(params)}`, { signal });
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new Error("Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.");
+    throw new Error("Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.", { cause: error });
   }
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as ApiErrorBody | null;

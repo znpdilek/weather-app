@@ -13,7 +13,6 @@ export function useFavorites() {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const userIdRef = useRef(userId);
-  userIdRef.current = userId;
 
   const [favorites, setFavorites] = useState<FavoriteCity[]>([]);
   const [ready, setReady] = useState(false);
@@ -21,6 +20,7 @@ export function useFavorites() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    userIdRef.current = userId;
     // Hesap değişince önceki kullanıcının listesi ekranda kalmasın.
     setFavorites([]);
     setReady(false);

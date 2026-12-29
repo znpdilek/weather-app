@@ -1,10 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ArrowLeft,
-  Landmark,
-  Loader2,
-  X as XIcon
-} from "lucide-react";
 import { MapContainer, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import countries from "i18n-iso-countries";
 import enLocale from "i18n-iso-countries/langs/en.json";
@@ -17,10 +11,8 @@ import {
 import type { WeatherData } from "@/lib/weather";
 import { fetchLandmarkSummary } from "@/lib/landmark";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
-import { Separator } from "@/components/ui/separator";
 import { WeatherDetails } from "@/components/weather-details";
 import { SearchForm } from "@/components/search-form";
-import { Button } from "@/components/ui/button";
 import { useUnit } from "@/contexts/unit-context";
 
 countries.registerLocale(enLocale as countries.LocaleData);
@@ -158,10 +150,6 @@ export default function MapExplorer() {
   const detailRequestRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => detailRequestRef.current?.abort(), []);
-
-  const closePopover = useCallback(() => {
-    setPopoverOpen(false);
-  }, []);
 
   const openPlaceDetail = useCallback(
     async (lat: number, lon: number, anchorX: number, anchorY: number) => {
