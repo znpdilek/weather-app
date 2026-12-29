@@ -54,7 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signUp = async (email: string, password: string) => {
-    const { error } = await requireSupabase().auth.signUp({
+    const { data, error } = await requireSupabase().auth.signUp({
       email,
       password,
       options: {
@@ -62,6 +62,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     });
     if (error) throw error;
+    // E-posta doğrulaması açıkken Supabase, kayıtlı adres için hata yerine
+    // identities listesi boş bir kullanıcı döndürür ve e-posta göndermez.
+    if (data.user?.identities?.length === 0) throw new Error("User already registered");
   };
 
   const signOut = async () => {

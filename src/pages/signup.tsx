@@ -157,8 +157,10 @@ export function SignupPage() {
 
 function translateAuthError(message: string) {
   const lower = message.toLowerCase();
-  if (lower.includes("user already registered")) return "Bu email ile zaten kayıt yapılmış.";
+  if (lower.includes("user already registered")) return "Bu email ile zaten bir hesap var. Giriş yapmayı dene.";
   if (lower.includes("password should be at least")) return "Şifre en az 6 karakter olmalı.";
   if (lower.includes("invalid email")) return "Geçersiz email adresi.";
+  if (lower.includes("sending confirmation email")) return "Doğrulama maili gönderilemedi. Lütfen daha sonra tekrar dene.";
+  if (lower.includes("rate limit")) return "Çok fazla deneme yapıldı. Lütfen bir süre sonra tekrar dene.";
   return message;
 }
