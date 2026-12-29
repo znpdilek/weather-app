@@ -1,20 +1,12 @@
-import type { ApiErrorBody, CurrentWeather, PlaceDetail } from "@shared/weather";
+import type { ApiErrorBody, CitySuggestion, CurrentWeather, PlaceDetail } from "@shared/weather";
 import { STATIC_CITIES } from "@/data/static-cities";
 
-const PHOTON_URL = "https://photon.komoot.io/api";
+export type { CitySuggestion };
 
-export interface CitySuggestion {
-  name: string;
-  country: string;
-  state?: string;
-  lat: number;
-  lon: number;
-}
-
-async function getJson<T>(path: string, lat: number, lon: number, signal?: AbortSignal): Promise<T> {
+async function getJson<T>(path: string, params: Record<string, string>, signal?: AbortSignal): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${path}?${new URLSearchParams({ lat: String(lat), lon: String(lon) })}`, { signal });
+    response = await fetch(`${path}?${new URLSearchParams(params)}`, { signal });
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new Error("Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.");
@@ -27,11 +19,11 @@ async function getJson<T>(path: string, lat: number, lon: number, signal?: Abort
 }
 
 export function fetchWeather(lat: number, lon: number, signal?: AbortSignal): Promise<CurrentWeather> {
-  return getJson<CurrentWeather>("/api/weather", lat, lon, signal);
+  return getJson<CurrentWeather>("/api/weather", { lat: String(lat), lon: String(lon) }, signal);
 }
 
 export function fetchPlace(lat: number, lon: number, signal?: AbortSignal): Promise<PlaceDetail> {
-  return getJson<PlaceDetail>("/api/place", lat, lon, signal);
+  return getJson<PlaceDetail>("/api/place", { lat: String(lat), lon: String(lon) }, signal);
 }
 
 /** Eyalet / bolge sufikslerini sadelestirir */
@@ -56,25 +48,6 @@ export function headlineCityForMap(detail: PlaceDetail): string {
   const country = detail.country.toUpperCase();
   if (country === "TR" && state) return state;
   return locality || state;
-}
-
-interface PhotonFeature {
-  geometry: {
-    coordinates: [number, number];
-  };
-  properties: {
-    osm_key?: string;
-    osm_value?: string;
-    name?: string;
-    country?: string;
-    countrycode?: string;
-    city?: string;
-    state?: string;
-  };
-}
-
-interface PhotonResponse {
-  features: PhotonFeature[];
 }
 
 function normalize(value: string): string {
@@ -118,35 +91,6 @@ function cacheSet(key: string, value: CitySuggestion[]) {
 
 const DISPLAY_LIMIT = 5;
 const POOL_LIMIT = 18;
-
-function buildMatches(data: PhotonResponse, normalizedQuery: string): CitySuggestion[] {
-  const seen = new Set<string>();
-  const matches: CitySuggestion[] = [];
-
-  for (const feature of data.features) {
-    const name = feature.properties.name ?? feature.properties.city;
-    if (!name) continue;
-
-    const normalizedName = normalize(name);
-    if (!normalizedName.startsWith(normalizedQuery)) continue;
-
-    const country = (feature.properties.countrycode ?? "").toUpperCase();
-    const key = `${normalizedName}_${country}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-
-    const [lon, lat] = feature.geometry.coordinates;
-    matches.push({
-      name,
-      country,
-      state: feature.properties.state,
-      lat,
-      lon,
-    });
-  }
-
-  return matches.slice(0, POOL_LIMIT);
-}
 
 function getLocalCityMatches(trimmed: string): CitySuggestion[] {
   const n = normalize(trimmed);
@@ -193,21 +137,7 @@ function mergeUnique(prefer: CitySuggestion[], extra: CitySuggestion[]): CitySug
 
 const MIN_LOCAL_MATCHES_SKIP_REMOTE = 5;
 
-async function fetchPhotonMatches(trimmed: string, normalizedQuery: string, signal?: AbortSignal) {
-  const url = new URL(PHOTON_URL);
-  url.searchParams.set("q", trimmed);
-  url.searchParams.set("limit", "30");
-  url.searchParams.append("osm_tag", "place:city");
-  url.searchParams.append("osm_tag", "place:town");
-  url.searchParams.append("osm_tag", "place:village");
-
-  const response = await fetch(url.toString(), { signal });
-  if (!response.ok) return [];
-  const data = (await response.json()) as PhotonResponse;
-  return buildMatches(data, normalizedQuery);
-}
-
-/** Yerel liste yeterliyse Photon cagrilmaz (cok daha hizli). */
+/** Yerel liste yeterliyse sunucuya gidilmez (cok daha hizli). */
 export async function searchCitiesPool(query: string, signal?: AbortSignal): Promise<CitySuggestion[]> {
   const trimmed = query.trim();
   if (trimmed.length < 1) return [];
@@ -223,17 +153,13 @@ export async function searchCitiesPool(query: string, signal?: AbortSignal): Pro
   }
 
   try {
-    const remote = await fetchPhotonMatches(trimmed, cacheKey, signal);
-    const merged = mergeUnique(local, remote);
-    const result = merged.length > 0 ? merged : local;
+    const remote = await getJson<CitySuggestion[]>("/api/search", { q: trimmed }, signal);
+    const result = mergeUnique(local, remote);
     cacheSet(cacheKey, result);
     return result;
   } catch {
-    if (local.length > 0) {
-      cacheSet(cacheKey, local);
-      return local;
-    }
-    return [];
+    // Geçici hatayı önbelleğe yazma; sonraki arama yeniden denesin.
+    return local;
   }
 }
 

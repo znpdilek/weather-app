@@ -22,6 +22,14 @@ export function parseCoords(request: Request): { lat: number; lon: number } {
   };
 }
 
+export function parseQuery(request: Request): string {
+  const query = new URL(request.url, "http://localhost").searchParams.get("q")?.trim() ?? "";
+  if (!query || query.length > 80) {
+    throw new ApiError(400, "invalid_query", "1-80 karakterlik bir arama metni gerekli.");
+  }
+  return query;
+}
+
 function parseCoord(raw: string | null, limit: number): number {
   const value = raw?.trim() ? Number(raw) : Number.NaN;
   if (!Number.isFinite(value) || Math.abs(value) > limit) {

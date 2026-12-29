@@ -21,6 +21,15 @@ export interface PlaceDetail {
   country: string;
 }
 
+export interface CitySuggestion {
+  name: string;
+  /** ISO alpha-2 */
+  country: string;
+  state?: string;
+  lat: number;
+  lon: number;
+}
+
 export interface ApiErrorBody {
   error: { code: string; message: string };
 }
